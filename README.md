@@ -82,18 +82,22 @@ https://github.com/Sandra2004min/atoms-demo
 
 ## 在线体验与验证状态
 
-已部署的公开地址为 https://sandra-atoms-demo.spiffyfancy9.chatgpt.site 。
+当前公开测试地址为 https://unclamped-sublease-ouch.ngrok-free.dev 。
+
+该地址通过 ngrok 转发到本机的原生 Next.js 生产服务。浏览器首次访问时会显示 ngrok 的免费服务提示，点击 Visit Site 后进入应用。评审期间需要保持本机联网，应用进程和 ngrok 进程持续运行。
 
 已通过 TypeScript 检查、5 项核心测试和生产构建。本地浏览器已使用百炼 qwen-plus 验证真实需求生成、操作生成应用、追问新增筛选功能、任务数据保留、版本恢复、刷新恢复、取消生成和 HTML 导出。取消按钮的重复提交问题已修复并复测。
 
-模型配置已作为服务端环境变量应用到线上，API 密钥以 Secret 保存。托管平台已确认部署成功，日志中首页和配置接口均有 200 响应。本次环境访问公开域名时遇到 Cloudflare 403 拦截，线上交互仍待从可访问环境复核。
+ngrok 公网链路已验证首页、模型配置接口和真实生成，模型调用返回完整 HTML。公网浏览器已验证生成计数器、点击加一和刷新恢复。来源校验已适配 HTTPS 反向代理，并补充了代理来源校验的回归用例。
+
+原 Sites 地址 https://sandra-atoms-demo.spiffyfancy9.chatgpt.site 在用户侧和本次测试环境均出现 Cloudflare 403 拦截。该托管实例中的模型密钥以 Secret 保存。
 
 ## Vercel 部署准备
 
-用户侧也已确认原 Sites 地址出现 Cloudflare 拦截页，当前地址尚未满足公开测试的交付要求。项目已准备原生 Next.js 部署配置，待连接 Vercel 账户后发布并验证新地址。
+项目同时保留原生 Next.js 的 Vercel 部署配置，可在连接部署账户后使用。
 
 - 导入本仓库时将 Root Directory 设为 `web`。
 - `web/vercel.json` 指定 Next.js 框架、`npm ci` 和 `npm run build:vercel`。
 - 在服务端环境中设置前述模型变量，`MODEL_API_KEY` 保存为敏感值。生成路由执行时限为 180 秒。
 
-原生 Next.js 生产构建和核心测试已通过。本地原生生产服务已成功调用 qwen-plus，按需求分析、代码生成、校验顺序返回完整 HTML。新的公开地址将在完成部署与匿名访问验证后填写。
+原生 Next.js 生产构建和核心测试已通过。本地原生生产服务已成功调用 qwen-plus，按需求分析、代码生成、校验顺序返回完整 HTML。

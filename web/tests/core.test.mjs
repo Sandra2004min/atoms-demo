@@ -124,10 +124,10 @@ test("provider errors and truncation never produce a success result", async () =
 
 test("API checks input, origin, configuration, and streams real agent events", async () => {
   const { POST } = loadModule("app/api/generate/route.ts");
-  const request = (body, origin = "http://localhost") =>
+  const request = (body, origin = "http://localhost", headers = {}) =>
     new Request("http://localhost/api/generate", {
       method: "POST",
-      headers: { "Content-Type": "application/json", origin },
+      headers: { "Content-Type": "application/json", origin, ...headers },
       body: JSON.stringify(body),
     });
   assert.equal(
@@ -140,6 +140,15 @@ test("API checks input, origin, configuration, and streams real agent events", a
   assert.equal(
     (await POST(request({ prompt: "hello", code: "" }))).status,
     503,
+  );
+  const proxyHeaders = { host: "demo.ngrok-free.dev", "x-forwarded-proto": "https" };
+  assert.equal(
+    (await POST(request({ prompt: "hello", code: "" }, "https://demo.ngrok-free.dev", proxyHeaders))).status,
+    503,
+  );
+  assert.equal(
+    (await POST(request({ prompt: "hello", code: "" }, "https://other.test", { ...proxyHeaders, "x-forwarded-host": "other.test" }))).status,
+    403,
   );
   let count = 0;
   const configured = loadModule("app/api/generate/route.ts", {

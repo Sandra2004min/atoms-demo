@@ -6,7 +6,15 @@ export const maxDuration = 180;
 
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin)
+  const requestUrl = new URL(request.url);
+  const host = request.headers.get("host") || requestUrl.host;
+  const forwardedProtocol = request.headers.get("x-forwarded-proto")?.split(",")[0].trim();
+  const protocol = forwardedProtocol === "https" || forwardedProtocol === "http"
+    ? forwardedProtocol
+    : requestUrl.protocol.slice(0, -1);
+  // Reverse proxies can terminate HTTPS while Next.js receives local HTTP.
+  // Keep the host tied to the actual request Host header.
+  if (origin && origin !== `${protocol}://${host}`)
     return Response.json({ error: "请求来源无效。" }, { status: 403 });
   if (!request.headers.get("content-type")?.includes("application/json"))
     return Response.json({ error: "请发送 JSON 请求。" }, { status: 415 });
