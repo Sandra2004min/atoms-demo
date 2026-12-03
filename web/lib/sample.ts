@@ -43,8 +43,7 @@ function readingListDocument(searchable: boolean) {
       --accent: #6940a0;
       --accent-dark: #51317f;
       --wash: #eee6fa;
-      --serif: "Noto Serif SC", "Songti SC", SimSun, Georgia, serif;
-      font: 15px/1.6 system-ui, sans-serif;
+      font: 15px/1.6 "Microsoft YaHei", "微软雅黑", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -73,7 +72,9 @@ function readingListDocument(searchable: boolean) {
     }
     h1 {
       margin: 0;
-      font: 600 clamp(29px, 6.3vw, 58px)/1.15 var(--serif);
+      font-size: clamp(29px, 6.3vw, 58px);
+      font-weight: 600;
+      line-height: 1.15;
       letter-spacing: -.055em;
     }
     #summary { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
@@ -149,7 +150,9 @@ function readingListDocument(searchable: boolean) {
     }
     h2 {
       margin: 0;
-      font: 600 clamp(17px, 4vw, 23px)/1.22 var(--serif);
+      font-size: clamp(17px, 4vw, 23px);
+      font-weight: 600;
+      line-height: 1.22;
       overflow-wrap: anywhere;
     }
     .author { margin: 3px 0 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }

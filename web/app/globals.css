@@ -1,8 +1,7 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap");
-
 :root {
   font-family:
-    "DM Sans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    "Microsoft YaHei", "微软雅黑", "PingFang SC", "Noto Sans CJK SC", system-ui,
+    sans-serif;
   color: var(--ink);
   background: var(--paper);
   font-synthesis: none;
@@ -19,7 +18,6 @@
   --accent-wash: #eee6fa;
   --sage: #5c4f72;
   --sage-wash: #f0ebf7;
-  --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
   --sidebar-width: 224px;
   --topbar-height: 66px;
 }
@@ -313,7 +311,6 @@ textarea {
   background: var(--accent);
 }
 .welcome h1 {
-  font-family: var(--serif);
   font-size: clamp(36px, 4.4vw, 63px);
   line-height: 1.21;
   font-weight: 700;
@@ -494,7 +491,6 @@ textarea {
 .example-paper strong {
   display: block;
   margin-top: 4px;
-  font-family: var(--serif);
   font-size: clamp(16px, 1.8vw, 24px);
 }
 .example-books {
@@ -536,7 +532,6 @@ textarea {
 }
 .example-details h2 {
   margin: 0;
-  font-family: var(--serif);
   font-size: 19px;
   line-height: 1.4;
 }
@@ -920,7 +915,6 @@ textarea {
   color: var(--sage);
 }
 .empty-preview h2 {
-  font-family: var(--serif);
   font-size: 21px;
   color: var(--ink);
   margin: 17px 0 5px;
