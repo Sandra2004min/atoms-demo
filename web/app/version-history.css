@@ -1,0 +1,223 @@
+.version-history {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: clamp(18px, 3.4vw, 42px);
+  background: var(--paper, #f8f6f1);
+  color: var(--ink, #232823);
+  container-type: inline-size;
+}
+
+.version-history-heading,
+.version-comparison,
+.version-history-list,
+.version-history-empty {
+  max-width: 900px;
+  margin-inline: auto;
+}
+
+.version-history-heading {
+  margin-bottom: 22px;
+}
+
+.version-history h2,
+.version-history h3 {
+  margin: 0;
+  font-weight: 650;
+}
+
+.version-history h2 {
+  font-size: 1.375rem;
+  letter-spacing: -.035em;
+}
+
+.version-history-heading p,
+.version-comparison-heading p {
+  margin: 6px 0 0;
+  color: var(--muted, #62675e);
+  font-size: .875rem;
+  line-height: 1.65;
+}
+
+.version-history-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  border: 1px dashed var(--line, #e1ddd3);
+  border-radius: 14px;
+  padding: 35px 20px;
+  color: var(--muted, #62675e);
+  text-align: center;
+}
+
+.version-history-empty p {
+  margin: 0;
+}
+
+.version-history-list {
+  display: grid;
+  gap: 12px;
+  margin-block: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.version-entry {
+  border: 1px solid var(--line, #e1ddd3);
+  border-radius: 12px;
+  background: var(--surface, #fffdf9);
+  padding: 16px 18px;
+}
+
+.version-entry.is-current {
+  border-color: #c6cebf;
+}
+
+.version-entry-meta,
+.version-entry-actions,
+.version-comparison-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.version-entry-meta h3,
+.version-comparison-heading h3 {
+  font-size: 1rem;
+}
+
+.version-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 5px;
+  background: #edf0e8;
+  padding: 2px 6px;
+  color: var(--sage, #53695c);
+  font-size: .75rem;
+}
+
+.version-entry-meta time {
+  margin-inline-start: auto;
+  color: var(--muted, #62675e);
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.version-entry-prompt {
+  margin: 12px 0 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: .9375rem;
+  line-height: 1.6;
+}
+
+.version-plan {
+  color: var(--muted, #62675e);
+  font-size: .8125rem;
+  line-height: 1.65;
+}
+
+.version-plan summary {
+  width: fit-content;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.version-plan ul {
+  margin: 3px 0 8px;
+  padding-inline-start: 20px;
+  overflow-wrap: anywhere;
+}
+
+.version-entry-actions {
+  margin-top: 10px;
+}
+
+.version-action {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line, #e1ddd3);
+  border-radius: 7px;
+  padding: 5px 10px;
+  background: transparent;
+  color: var(--ink, #232823);
+  font-size: .8125rem;
+}
+
+.version-action:hover:not(:disabled),
+.version-action[aria-pressed="true"] {
+  border-color: var(--accent, #a54d37);
+  background: var(--accent-wash, #f5e8e0);
+  color: var(--accent-dark, #853d2a);
+}
+
+.version-action:focus-visible,
+.version-plan summary:focus-visible {
+  outline: 2px solid var(--accent, #a54d37);
+  outline-offset: 3px;
+}
+
+.version-action-icon {
+  justify-content: center;
+  min-width: 34px;
+  padding: 0;
+}
+
+.version-comparison {
+  margin-block: 0 18px;
+  padding: 16px;
+  border: 1px solid var(--line, #e1ddd3);
+  border-radius: 12px;
+  background: var(--surface, #fffdf9);
+}
+
+.version-comparison-heading {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.version-comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.version-layout {
+  min-width: 0;
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid var(--line, #e1ddd3);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.version-layout figcaption {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line, #e1ddd3);
+  background: var(--paper, #f8f6f1);
+  color: var(--muted, #62675e);
+  font-size: .8125rem;
+}
+
+.version-layout iframe {
+  display: block;
+  width: 100%;
+  height: 255px;
+  border: 0;
+  pointer-events: none;
+}
+
+@container (max-width: 520px) {
+  .version-comparison-grid { grid-template-columns: 1fr; }
+  .version-layout iframe { height: 235px; }
+}
+
+@media (max-width: 560px) {
+  .version-history { padding: 16px; }
+}

@@ -118,8 +118,9 @@ export async function generate(
     text: code ? "正在基于当前版本修改代码" : "正在编写应用代码",
   });
   const rawCode = await complete(
-    `你是一名高级前端工程师。根据需求和计划交付精致、可用、响应式的网页应用。
-只返回以 <!DOCTYPE html> 开始、</html> 结束的完整 HTML 文档。CSS 和原生 JavaScript 全部内联，无 Markdown，无外部脚本、样式、字体、模块导入、框架、fetch 或后端依赖。所有按钮和表单必须真正可用，数据使用 localStorage 保存。使用 textContent 或 DOM API 渲染用户输入，避免 innerHTML 注入。使用清晰的中文标签、空状态、输入校验、键盘可用的控件。包含 viewport。避免 alert/confirm/prompt，改用页内反馈。视觉风格需匹配需求，有合理留白和层次。修改现有代码时保留原有能力和 localStorage 键，仅按新需求更新。`,
+    `根据需求和计划交付可用、响应式的网页应用。只返回以 <!DOCTYPE html> 开始、</html> 结束的完整 HTML 文档。CSS 和原生 JavaScript 全部内联，无 Markdown，无外部脚本、样式、字体、模块导入、框架、fetch 或后端依赖。
+先让最常用的操作容易找到。按用途选择排版和颜色，让阅读顺序清楚，手机端也方便点击。文案用用户的语言和领域词汇，按钮写具体动作。空状态提示下一步，保留短标题与必要说明，避免通用宣传语、装饰徽章、无关图标及重复标题。
+所有按钮和表单必须可用。需要保留的数据使用 localStorage 保存。使用 textContent 或 DOM API 渲染用户输入，避免 innerHTML 注入。提供输入校验、页内反馈和键盘可用的控件，包含 viewport。尽量将稳定的布局和标签放在初始 HTML 中，JavaScript 用于交互及数据更新。修改现有代码时保留原有能力和 localStorage 键，仅按新需求更新。`,
     `用户需求：${prompt}\n实现计划：${JSON.stringify(plan)}\n${code ? `当前完整代码：\n${code}` : "请从零创建应用。"}`,
     signal,
     12000,

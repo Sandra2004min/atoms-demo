@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Atoms Demo · 把想法变成应用",
+  title: "Atoms Demo · 网页应用工作台",
   description: "通过自然语言构建、预览和持续修改网页应用。",
   icons: {
     icon: "/favicon.svg",
