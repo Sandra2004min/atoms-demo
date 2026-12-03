@@ -1,0 +1,27 @@
+# Local reference material
+/【请创建副本后使用】ROOT 全栈岗位笔试——XXX.md
+/深度赋智相关网站.txt
+
+# Dependencies and build output
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment and local credentials
+.env*
+!.env.example
+.aws/
+*.pem
+*.key
+
+# Local tooling
+.codex/
+.agents/
+.vercel/
+*.log
+.DS_Store
+Thumbs.db
