@@ -657,15 +657,21 @@ export default function Workspace() {
                     </span>
                     {busy ? (
                       <button
+                        key="cancel-generation"
                         type="button"
                         className="send-button"
-                        onClick={() => abortRef.current?.abort()}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          abortRef.current?.abort();
+                        }}
                         aria-label="取消生成"
                       >
                         <Square size={14} />
                       </button>
                     ) : (
                       <button
+                        key="send-message"
+                        type="submit"
                         className="send-button"
                         disabled={!input.trim()}
                         aria-label={error ? "重试生成" : "发送修改需求"}

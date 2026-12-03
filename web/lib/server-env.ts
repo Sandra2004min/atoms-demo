@@ -16,6 +16,8 @@ export function modelConfig() {
       "",
     ),
     model: env.MODEL_NAME?.trim() || "deepseek-chat",
-    thinking: env.MODEL_ENABLE_THINKING === "true" ? true : env.MODEL_ENABLE_THINKING === "false" ? false : undefined,
+    thinking: env.MODEL_ENABLE_THINKING === undefined
+      ? undefined
+      : env.MODEL_ENABLE_THINKING === "true",
   };
 }
