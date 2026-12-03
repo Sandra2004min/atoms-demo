@@ -2,6 +2,8 @@ import { generate, GenerationError } from "@/lib/generator";
 import { modelConfig } from "@/lib/server-env";
 import type { AgentEvent } from "@/lib/types";
 
+export const maxDuration = 180;
+
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin)

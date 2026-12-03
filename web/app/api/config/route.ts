@@ -1,4 +1,5 @@
 import { modelConfig } from "@/lib/server-env";
+export const dynamic = "force-dynamic";
 export function GET() {
   const { key, model } = modelConfig();
   return Response.json(
