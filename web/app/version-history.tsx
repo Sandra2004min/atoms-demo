@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Columns2, History, RotateCcw, X } from "lucide-react";
 import type { Version } from "@/lib/types";
 import "./version-history.css";
 
@@ -57,6 +56,7 @@ export default function VersionHistory({
     initialCompareId ?? null,
   );
   const comparison = useRef<HTMLElement>(null);
+  const compareButton = useRef<HTMLButtonElement | null>(null);
   const currentIndex = versions.findIndex(
     (version) => version.id === activeVersionId,
   );
@@ -80,7 +80,6 @@ export default function VersionHistory({
 
       {versions.length === 0 && (
         <div className="version-history-empty">
-          <History size={22} aria-hidden="true" />
           <p>生成第一个应用后，版本会保存在这里。</p>
         </div>
       )}
@@ -98,11 +97,13 @@ export default function VersionHistory({
             </div>
             <button
               type="button"
-              onClick={() => setCompareId(null)}
-              className="version-action version-action-icon"
-              aria-label="关闭布局对照"
+              onClick={() => {
+                setCompareId(null);
+                compareButton.current?.focus();
+              }}
+              className="version-action version-comparison-close"
             >
-              <X size={17} aria-hidden="true" />
+              关闭布局对照
             </button>
           </header>
           <div className="version-comparison-grid">
@@ -131,12 +132,7 @@ export default function VersionHistory({
             >
               <div className="version-entry-meta">
                 <h3>版本 {number}</h3>
-                {isCurrent && (
-                  <span className="version-current">
-                    <Check size={13} aria-hidden="true" />
-                    当前
-                  </span>
-                )}
+                {isCurrent && <span className="version-current">当前</span>}
                 {Number.isFinite(date.getTime()) && (
                   <time dateTime={version.createdAt}>
                     {dateFormat.format(date)}
@@ -159,6 +155,7 @@ export default function VersionHistory({
                   <button
                     type="button"
                     className="version-action"
+                    ref={isComparing ? compareButton : undefined}
                     aria-pressed={isComparing}
                     aria-label={
                       isComparing
@@ -166,11 +163,8 @@ export default function VersionHistory({
                         : `对照版本 ${number} 与当前版本`
                     }
                     disabled={currentIndex < 0}
-                    onClick={() =>
-                      setCompareId(isComparing ? null : version.id)
-                    }
+                    onClick={() => setCompareId(isComparing ? null : version.id)}
                   >
-                    <Columns2 size={15} aria-hidden="true" />
                     {isComparing ? "收起对照" : "对照"}
                   </button>
                   <button
@@ -179,7 +173,6 @@ export default function VersionHistory({
                     disabled={busy}
                     onClick={() => onRestore(version.id)}
                   >
-                    <RotateCcw size={15} aria-hidden="true" />
                     恢复此版本
                   </button>
                 </div>

@@ -2,33 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowUp,
-  BookOpen,
-  Check,
-  ChevronDown,
-  Circle,
-  Code2,
-  Copy,
-  Download,
-  FileCode2,
-  FolderOpen,
-  GitCompare,
-  History,
-  Layers3,
-  Loader2,
-  Menu,
-  MessageSquare,
-  Monitor,
-  NotebookPen,
-  Plus,
-  RefreshCw,
-  Smartphone,
-  Square,
-  Timer,
-  Trash2,
-  X,
-} from "lucide-react";
-import {
   newProject,
   type AgentEvent,
   type Project,
@@ -44,24 +17,23 @@ import VersionHistory from "./version-history";
 
 const prompts = [
   {
-    Icon: BookOpen,
     title: "读书清单",
     text: "做一个读书清单。可以添加书名和作者，标记想读、在读或已读，支持筛选并记住阅读进度。",
   },
   {
-    Icon: NotebookPen,
     title: "随手便签",
     text: "做一个可以搜索的便签板。支持新增、编辑和删除便签，刷新后保留内容。",
   },
   {
-    Icon: Timer,
     title: "番茄时钟",
     text: "做一个番茄钟。可以设置专注和休息时长，支持开始、暂停和重置，记住上次设置。",
   },
 ];
 const stages = ["plan", "build", "check"] as const;
 const stageNames = { plan: "分析需求", build: "写代码", check: "检查文件" };
+const exampleName = "读书清单 · 示例";
 const examplePrompt = "制作一份读书清单，记录书名、作者和阅读状态。";
+const exampleRevisionPrompt = "增加搜索，可以按书名和作者查找。";
 const revisionIdeas = [
   {
     label: "优化手机版",
@@ -75,10 +47,36 @@ const revisionIdeas = [
   },
 ];
 const editorTabs = [
-  { id: "preview", label: "预览", Icon: Monitor },
-  { id: "code", label: "代码", Icon: Code2 },
-  { id: "history", label: "版本", Icon: History },
+  { id: "preview", label: "预览" },
+  { id: "code", label: "代码" },
+  { id: "history", label: "版本" },
 ] as const;
+
+function isReadingExample(project: Project) {
+  return (
+    project.name === exampleName &&
+    project.versions[0]?.prompt === examplePrompt &&
+    project.versions[1]?.prompt === exampleRevisionPrompt
+  );
+}
+
+function refreshReadingExample(project: Project): Project {
+  if (!isReadingExample(project)) return project;
+  const [base, revision, ...laterVersions] = project.versions;
+  if (
+    base.code === READING_SAMPLE_CODE &&
+    revision.code === READING_SAMPLE_REVISION_CODE
+  )
+    return project;
+  return {
+    ...project,
+    versions: [
+      { ...base, code: READING_SAMPLE_CODE },
+      { ...revision, code: READING_SAMPLE_REVISION_CODE },
+      ...laterVersions,
+    ],
+  };
+}
 
 function download(name: string, content: string, type: string) {
   const url = URL.createObjectURL(new Blob([content], { type }));
@@ -104,6 +102,7 @@ export default function Workspace() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState<(typeof stages)[number]>("plan");
+  const currentStageIndex = stages.indexOf(stage);
   const [status, setStatus] = useState("");
   const [plan, setPlan] = useState<string[]>([]);
   const [tab, setTab] = useState<"preview" | "code" | "history">("preview");
@@ -145,7 +144,7 @@ export default function Workspace() {
   useEffect(() => {
     try {
       const saved = loadWorkspace();
-      setProjects(saved.projects);
+      setProjects(saved.projects.map(refreshReadingExample));
       setActiveId(
         !saved.activeId || saved.projects.some((p) => p.id === saved.activeId)
           ? saved.activeId
@@ -272,16 +271,12 @@ export default function Workspace() {
   }
   function openSample() {
     if (!loaded || running.current) return;
-    const existing = projects.find(
-      (p) =>
-        p.versions[0]?.prompt === examplePrompt &&
-        p.versions[0]?.code === READING_SAMPLE_CODE,
-    );
+    const existing = projects.find(isReadingExample);
     if (existing) {
       choose(existing.id);
       return;
     }
-    const project = newProject("读书清单 · 示例");
+    const project = newProject(exampleName);
     const sample: Version = {
       id: crypto.randomUUID(),
       createdAt: new Date().toISOString(),
@@ -293,7 +288,7 @@ export default function Workspace() {
       ...sample,
       id: crypto.randomUUID(),
       code: READING_SAMPLE_REVISION_CODE,
-      prompt: "增加搜索，可以按书名和作者查找。",
+      prompt: exampleRevisionPrompt,
       plan: ["加入书名和作者搜索", "保留阅读状态与现有书单"],
     };
     project.versions = [sample, revision];
@@ -460,7 +455,6 @@ export default function Workspace() {
           disabled={busy || !loaded}
           aria-label="Atoms Demo 首页"
         >
-          <Layers3 size={22} strokeWidth={1.8} />
           <span>
             Atoms<small>Demo</small>
           </span>
@@ -470,7 +464,6 @@ export default function Workspace() {
           onClick={createProject}
           disabled={busy || !loaded}
         >
-          <Plus size={18} />
           新建项目
         </button>
         <div className="sidebar-label">我的项目</div>
@@ -487,7 +480,6 @@ export default function Workspace() {
                 onClick={() => choose(p.id)}
                 title={p.name}
               >
-                <FolderOpen size={16} />
                 <span>{p.name}</span>
               </button>
               <button
@@ -496,16 +488,13 @@ export default function Workspace() {
                 aria-label={`删除 ${p.name}`}
                 onClick={() => setDeleteId(p.id)}
               >
-                <Trash2 size={14} />
+                删除
               </button>
             </div>
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <p>
-            <span className="dot" />
-            项目保存在当前浏览器
-          </p>
+          <p>项目保存在当前浏览器</p>
         </div>
       </aside>
       {sidebar && (
@@ -519,12 +508,12 @@ export default function Workspace() {
         <header className="topbar">
           <div className="breadcrumbs">
             <button
-              className="icon-button menu-button"
+              className="text-button menu-button"
               aria-label="打开项目列表"
               aria-expanded={sidebar}
               onClick={() => setSidebar(true)}
             >
-              <Menu size={19} />
+              项目
             </button>
             <span>工作空间</span>
             <span className="slash">/</span>
@@ -538,9 +527,7 @@ export default function Workspace() {
                 setConfigOpen(true);
               }}
             >
-              <span className={`dot ${config?.ready ? "connected" : ""}`} />
               {config?.ready ? config.model : "模型设置"}
-              <ChevronDown size={14} />
             </button>
             <a
               href="https://github.com/Sandra2004min/atoms-demo"
@@ -612,13 +599,12 @@ export default function Workspace() {
                 </form>
                 <p className="suggestions-label">试试这些需求</p>
                 <div className="suggestions">
-                  {prompts.map(({ Icon, title, text }) => (
+                  {prompts.map(({ title, text }) => (
                     <button
                       key={title}
                       type="button"
                       onClick={() => selectPrompt(text)}
                     >
-                      <Icon size={16} />
                       {title}
                     </button>
                   ))}
@@ -676,7 +662,6 @@ export default function Workspace() {
                 aria-pressed={mobilePane === "chat"}
                 onClick={() => setMobilePane("chat")}
               >
-                <MessageSquare size={16} />
                 对话
               </button>
               <button
@@ -684,44 +669,36 @@ export default function Workspace() {
                 aria-pressed={mobilePane === "preview"}
                 onClick={() => setMobilePane("preview")}
               >
-                <Monitor size={16} />
                 工作区
               </button>
             </div>
             <div className="editor-layout" data-mobile-pane={mobilePane}>
               <section className="chat-pane" aria-label="与智能体对话">
-                <div className="pane-heading">
-                  <MessageSquare size={16} />
-                  对话
-                </div>
+                <div className="pane-heading">对话</div>
                 <div className="messages" ref={messagesRef}>
                   {activeProject.messages.map((message) => (
                     <div key={message.id} className={`message ${message.role}`}>
-                      {message.role === "assistant" && (
-                        <Layers3 className="mini-agent" size={16} />
-                      )}
                       <div className="message-text">{message.text}</div>
                     </div>
                   ))}
                   {busy && (
                     <div className="agent-progress" aria-live="polite">
-                      <div className="progress-heading">
-                        <Loader2 size={15} className="spin" />
-                        {status}
-                      </div>
+                      <div className="progress-heading">{status}</div>
                       <div className="stages">
                         {stages.map((s, index) => (
                           <span
                             className={
-                              index <= stages.indexOf(stage) ? "active" : ""
+                              index < currentStageIndex
+                                ? "complete"
+                                : index === currentStageIndex
+                                  ? "active"
+                                  : undefined
+                            }
+                            aria-current={
+                              index === currentStageIndex ? "step" : undefined
                             }
                             key={s}
                           >
-                            {index < stages.indexOf(stage) ? (
-                              <Check size={12} />
-                            ) : (
-                              <Circle size={8} />
-                            )}
                             {stageNames[s]}
                           </span>
                         ))}
@@ -750,7 +727,6 @@ export default function Workspace() {
                           key={label}
                           onClick={() => selectPrompt(prompt, true)}
                         >
-                          <Plus size={14} />
                           {label}
                         </button>
                       ))}
@@ -797,7 +773,6 @@ export default function Workspace() {
                           }}
                           aria-label="取消生成"
                         >
-                          <Square size={13} />
                           取消
                         </button>
                       ) : (
@@ -809,7 +784,6 @@ export default function Workspace() {
                           aria-label={error ? "重试生成" : "发送修改需求"}
                         >
                           {error ? "重试" : "发送"}
-                          <ArrowUp size={15} />
                         </button>
                       )}
                     </div>
@@ -841,7 +815,7 @@ export default function Workspace() {
                         [next]?.focus();
                     }}
                   >
-                    {editorTabs.map(({ id, label, Icon }) => (
+                    {editorTabs.map(({ id, label }) => (
                       <button
                         key={id}
                         id={`editor-tab-${id}`}
@@ -854,7 +828,6 @@ export default function Workspace() {
                           setTab(id);
                         }}
                       >
-                        <Icon size={15} />
                         {label}
                         {id === "history" && (
                           <small>{activeProject.versions.length}</small>
@@ -864,8 +837,7 @@ export default function Workspace() {
                   </div>
                   <div className="preview-actions">
                     <button
-                      className="icon-button"
-                      aria-label="导出项目 JSON"
+                      className="text-button"
                       title="导出项目 JSON"
                       onClick={() =>
                         download(
@@ -875,7 +847,7 @@ export default function Workspace() {
                         )
                       }
                     >
-                      <Download size={16} />
+                      备份项目
                     </button>
                     <button
                       className="export-button"
@@ -889,7 +861,6 @@ export default function Workspace() {
                         )
                       }
                     >
-                      <FileCode2 size={15} />
                       导出网页
                     </button>
                   </div>
@@ -917,35 +888,34 @@ export default function Workspace() {
                                   ?.focus();
                               }}
                             >
-                              <GitCompare size={14} />
                               对照版本
                             </button>
                           )}
                         </div>
                         <div className="viewport-controls">
                           <button
-                            className={`icon-button ${!mobile ? "active" : ""}`}
+                            className={`text-button ${!mobile ? "active" : ""}`}
                             aria-label="桌面预览"
                             aria-pressed={!mobile}
                             onClick={() => setMobile(false)}
                           >
-                            <Monitor size={16} />
+                            桌面
                           </button>
                           <button
-                            className={`icon-button ${mobile ? "active" : ""}`}
+                            className={`text-button ${mobile ? "active" : ""}`}
                             aria-label="手机预览"
                             aria-pressed={mobile}
                             onClick={() => setMobile(true)}
                           >
-                            <Smartphone size={16} />
+                            手机
                           </button>
                           <button
-                            className="icon-button"
+                            className="text-button"
                             aria-label="刷新预览"
                             disabled={!version}
                             onClick={() => setReload((r) => r + 1)}
                           >
-                            <RefreshCw size={15} />
+                            刷新
                           </button>
                         </div>
                       </div>
@@ -976,7 +946,6 @@ export default function Workspace() {
                           />
                         ) : (
                           <div className="empty-preview">
-                            <Monitor size={32} strokeWidth={1.5} />
                             <h2>{busy ? "正在生成应用" : "暂时没有预览"}</h2>
                             <p>
                               {busy
@@ -987,12 +956,7 @@ export default function Workspace() {
                         )}
                       </div>
                       <div className="preview-status">
-                        <span>
-                          <span
-                            className={`dot ${version ? "connected" : ""}`}
-                          />
-                          {version ? "可以直接操作预览" : "等待生成"}
-                        </span>
+                        <span>{version ? "可以直接操作预览" : "等待生成"}</span>
                         <span>{mobile ? "移动端 · 390px" : "自适应桌面"}</span>
                       </div>
                     </>
@@ -1000,7 +964,6 @@ export default function Workspace() {
                   {tab === "code" && (
                     <div className="code-panel">
                       <div className="code-filename">
-                        <FileCode2 size={15} />
                         index.html
                         <span>
                           {version
@@ -1013,7 +976,6 @@ export default function Workspace() {
                             type="button"
                             onClick={() => void copyCode(version.code)}
                           >
-                            <Copy size={14} />
                             复制代码
                           </button>
                         )}
@@ -1066,12 +1028,12 @@ export default function Workspace() {
             onClick={(e) => e.stopPropagation()}
           >
             <button
-              className="modal-close icon-button"
+              className="modal-close text-button"
               autoFocus
               aria-label="关闭模型设置"
               onClick={() => setConfigOpen(false)}
             >
-              <X size={19} />
+              关闭
             </button>
             <h2 id="model-title">模型设置</h2>
             <p>

@@ -3,8 +3,8 @@
   min-height: 0;
   overflow: auto;
   padding: clamp(18px, 3.4vw, 42px);
-  background: var(--paper, #f8f6f1);
-  color: var(--ink, #232823);
+  background: var(--paper, #f8f5fb);
+  color: var(--ink, #272132);
   container-type: inline-size;
 }
 
@@ -34,20 +34,15 @@
 .version-history-heading p,
 .version-comparison-heading p {
   margin: 6px 0 0;
-  color: var(--muted, #62675e);
+  color: var(--muted, #655e70);
   font-size: .875rem;
   line-height: 1.65;
 }
 
 .version-history-empty {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  border: 1px dashed var(--line, #e1ddd3);
-  border-radius: 14px;
-  padding: 35px 20px;
-  color: var(--muted, #62675e);
-  text-align: center;
+  border-top: 1px solid var(--line, #ded6e7);
+  padding: 20px 0;
+  color: var(--muted, #655e70);
 }
 
 .version-history-empty p {
@@ -63,14 +58,14 @@
 }
 
 .version-entry {
-  border: 1px solid var(--line, #e1ddd3);
+  border: 1px solid var(--line, #ded6e7);
   border-radius: 12px;
-  background: var(--surface, #fffdf9);
+  background: var(--surface, #fffcff);
   padding: 16px 18px;
 }
 
 .version-entry.is-current {
-  border-color: #c6cebf;
+  border-inline-start: 3px solid var(--accent, #6940a0);
 }
 
 .version-entry-meta,
@@ -88,19 +83,17 @@
 }
 
 .version-current {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  border-radius: 5px;
-  background: #edf0e8;
+  border: 1px solid var(--line, #ded6e7);
+  border-radius: 3px;
+  background: var(--accent-wash, #eee6fa);
   padding: 2px 6px;
-  color: var(--sage, #53695c);
+  color: var(--accent-dark, #51317f);
   font-size: .75rem;
 }
 
 .version-entry-meta time {
   margin-inline-start: auto;
-  color: var(--muted, #62675e);
+  color: var(--muted, #655e70);
   font-size: .75rem;
   font-variant-numeric: tabular-nums;
 }
@@ -114,7 +107,7 @@
 }
 
 .version-plan {
-  color: var(--muted, #62675e);
+  color: var(--muted, #655e70);
   font-size: .8125rem;
   line-height: 1.65;
 }
@@ -123,12 +116,18 @@
   width: fit-content;
   padding: 4px 0;
   cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
+
+.version-plan summary::-webkit-details-marker { display: none; }
 
 .version-plan ul {
   margin: 3px 0 8px;
   padding-inline-start: 20px;
   overflow-wrap: anywhere;
+  list-style-type: square;
 }
 
 .version-entry-actions {
@@ -139,40 +138,37 @@
   display: inline-flex;
   min-height: 34px;
   align-items: center;
-  gap: 6px;
-  border: 1px solid var(--line, #e1ddd3);
+  border: 1px solid var(--line, #ded6e7);
   border-radius: 7px;
   padding: 5px 10px;
   background: transparent;
-  color: var(--ink, #232823);
+  color: var(--ink, #272132);
   font-size: .8125rem;
 }
 
 .version-action:hover:not(:disabled),
 .version-action[aria-pressed="true"] {
-  border-color: var(--accent, #a54d37);
-  background: var(--accent-wash, #f5e8e0);
-  color: var(--accent-dark, #853d2a);
+  border-color: var(--accent, #6940a0);
+  background: var(--accent-wash, #eee6fa);
+  color: var(--accent-dark, #51317f);
 }
 
 .version-action:focus-visible,
 .version-plan summary:focus-visible {
-  outline: 2px solid var(--accent, #a54d37);
+  outline: 2px solid var(--accent, #6940a0);
   outline-offset: 3px;
 }
 
-.version-action-icon {
-  justify-content: center;
-  min-width: 34px;
-  padding: 0;
+.version-comparison-close {
+  flex-shrink: 0;
 }
 
 .version-comparison {
   margin-block: 0 18px;
   padding: 16px;
-  border: 1px solid var(--line, #e1ddd3);
+  border: 1px solid var(--line, #ded6e7);
   border-radius: 12px;
-  background: var(--surface, #fffdf9);
+  background: var(--surface, #fffcff);
 }
 
 .version-comparison-heading {
@@ -192,16 +188,16 @@
   min-width: 0;
   overflow: hidden;
   margin: 0;
-  border: 1px solid var(--line, #e1ddd3);
+  border: 1px solid var(--line, #ded6e7);
   border-radius: 8px;
   background: #fff;
 }
 
 .version-layout figcaption {
   padding: 8px 10px;
-  border-bottom: 1px solid var(--line, #e1ddd3);
-  background: var(--paper, #f8f6f1);
-  color: var(--muted, #62675e);
+  border-bottom: 1px solid var(--line, #ded6e7);
+  background: var(--paper, #f8f5fb);
+  color: var(--muted, #655e70);
   font-size: .8125rem;
 }
 

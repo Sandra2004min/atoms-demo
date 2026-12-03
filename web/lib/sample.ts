@@ -13,7 +13,6 @@ const starterBooks = [
 function readingListDocument(searchable: boolean) {
   const search = searchable
     ? `<label class="search"><span class="sr-only">搜索书籍</span>
-         <span class="search-icon" aria-hidden="true"></span>
          <input id="search" type="search" placeholder="书名或作者" maxlength="80">
        </label>`
     : "";
@@ -21,7 +20,7 @@ function readingListDocument(searchable: boolean) {
     const options = readingStatuses
       .map(([value, label]) => `<option value="${value}"${status === value ? " selected" : ""}>${label}</option>`)
       .join("");
-    return `<li><span class="cover" data-cover="${cover}" aria-hidden="true"><span>${title[0]}</span></span>
+    return `<li><span class="cover" data-cover="${cover}" aria-hidden="true"></span>
       <div><h2>${title}</h2><p class="author">${author}</p></div>
       <select aria-label="${title}的阅读状态">${options}</select></li>`;
   }).join("");
@@ -35,11 +34,15 @@ function readingListDocument(searchable: boolean) {
   <style>
     :root {
       color-scheme: light;
-      --paper: #f8f5ec;
-      --ink: #28281f;
-      --muted: #625d4e;
-      --rule: #dcd5c6;
-      --accent: #a14432;
+      --paper: #f8f5fb;
+      --surface: #fdfbff;
+      --ink: #30243d;
+      --muted: #65566f;
+      --rule: #ded3e8;
+      --control-border: #b2a2c3;
+      --accent: #6940a0;
+      --accent-dark: #51317f;
+      --wash: #eee6fa;
       --serif: "Noto Serif SC", "Songti SC", SimSun, Georgia, serif;
       font: 15px/1.6 system-ui, sans-serif;
     }
@@ -65,7 +68,7 @@ function readingListDocument(searchable: boolean) {
       align-items: flex-end;
       justify-content: space-between;
       gap: 16px;
-      border-bottom: 1px solid var(--ink);
+      border-bottom: 1px solid var(--control-border);
       padding: 0 0 18px;
     }
     h1 {
@@ -75,15 +78,16 @@ function readingListDocument(searchable: boolean) {
     }
     #summary { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
     .primary {
-      border: 1px solid var(--ink);
-      background: var(--ink);
-      color: var(--paper);
+      border: 1px solid var(--accent);
+      border-radius: 4px;
+      background: var(--accent);
+      color: #fff;
       padding: 7px 13px;
       min-height: 36px;
       font-size: 13px;
       white-space: nowrap;
     }
-    .primary:hover { background: var(--accent); border-color: var(--accent); }
+    .primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
     .toolbar {
       display: flex;
       align-items: center;
@@ -107,33 +111,16 @@ function readingListDocument(searchable: boolean) {
     .search {
       display: flex;
       align-items: center;
-      gap: 8px;
       width: min(178px, 100%);
       min-height: 30px;
       margin: 6px 0;
       padding: 0 9px;
-      border: 1px solid #c9c0ae;
-      background: #fffdf6;
+      border: 1px solid var(--control-border);
+      border-radius: 4px;
+      background: var(--surface);
     }
     .search:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
     .search input { min-width: 0; width: 100%; outline: none; border: 0; background: none; font-size: 13px; }
-    .search-icon {
-      position: relative;
-      flex: 0 0 10px;
-      height: 10px;
-      border: 1px solid var(--muted);
-      border-radius: 50%;
-    }
-    .search-icon::after {
-      position: absolute;
-      content: "";
-      width: 4px;
-      height: 1px;
-      background: var(--muted);
-      right: -3px;
-      bottom: -2px;
-      transform: rotate(48deg);
-    }
     #books { padding: 0; margin: 0; list-style: none; }
     #books li {
       display: grid;
@@ -148,16 +135,18 @@ function readingListDocument(searchable: boolean) {
       place-items: center;
       width: 42px;
       height: 55px;
-      border-radius: 1px 3px 3px 1px;
-      border-left: 3px solid rgba(0, 0, 0, .28);
-      box-shadow: 0 2px 3px #2d291f30;
-      color: #fdf5df;
-      font: 17px/1 var(--serif);
-      background: #4e604e;
+      border-radius: 2px;
+      border-left: 3px solid #51317f42;
+      background: #9476b6;
     }
-    .cover[data-cover="red"] { background: #99493b; }
-    .cover[data-cover="gold"] { background: #745a37; }
-    .cover span { border-block: 1px solid #fff7dd65; padding: 4px 1px; }
+    .cover[data-cover="red"] { background: #6940a0; }
+    .cover[data-cover="gold"] { background: #b9a2d3; }
+    .cover::after {
+      width: 42%;
+      height: 9px;
+      border-block: 1px solid #f8f5fbab;
+      content: "";
+    }
     h2 {
       margin: 0;
       font: 600 clamp(17px, 4vw, 23px)/1.22 var(--serif);
@@ -167,11 +156,12 @@ function readingListDocument(searchable: boolean) {
     select {
       min-height: 34px;
       padding: 4px 6px;
-      border: 1px solid #bfb7a7;
-      border-radius: 2px;
-      background: #fffdf6;
+      border: 1px solid var(--control-border);
+      border-radius: 4px;
+      background: var(--surface);
       font-size: 13px;
     }
+    select:hover { background: var(--wash); }
     #empty { margin: 0; padding: 24px 0; color: var(--muted); border-bottom: 1px solid var(--rule); }
     form {
       display: grid;
@@ -186,9 +176,10 @@ function readingListDocument(searchable: boolean) {
       width: 100%;
       min-width: 0;
       min-height: 36px;
-      border: 1px solid #bfb7a7;
+      border: 1px solid var(--control-border);
+      border-radius: 4px;
       padding: 5px 8px;
-      background: #fffdf6;
+      background: var(--surface);
     }
     #notice { margin: 10px 0 0; color: var(--accent); font-size: 13px; }
     #notice:empty { display: none; }
@@ -270,9 +261,6 @@ function readingListDocument(searchable: boolean) {
       cover.className = 'cover';
       cover.dataset.cover = book.cover;
       cover.setAttribute('aria-hidden', 'true');
-      const coverLetter = document.createElement('span');
-      coverLetter.textContent = Array.from(book.title)[0] || '';
-      cover.append(coverLetter);
 
       const details = document.createElement('div');
       const title = document.createElement('h2');
