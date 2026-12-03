@@ -1,0 +1,5 @@
+# Copy to .dev.vars for local development. Configure these separately in hosting.
+MODEL_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+MODEL_NAME=qwen-plus
+MODEL_ENABLE_THINKING=false
+MODEL_API_KEY=
