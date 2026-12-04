@@ -16,6 +16,7 @@ import {
 } from "@/lib/sample";
 import VersionHistory from "./version-history";
 import Welcome from "./welcome";
+import ShareDialog from "./share-dialog";
 
 const stages = ["plan", "build", "check"] as const;
 const stageNames = { plan: "分析需求", build: "写代码", check: "检查文件" };
@@ -121,6 +122,7 @@ export default function Workspace() {
   const [runtimeError, setRuntimeError] = useState("");
   const [deleteId, setDeleteId] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
+  const [shareOpen, setShareOpen] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const messagesRef = useRef<HTMLDivElement>(null);
@@ -822,6 +824,14 @@ export default function Workspace() {
                     >
                       导出网页
                     </button>
+                    <button
+                      className="primary-button share-button"
+                      type="button"
+                      disabled={!version}
+                      onClick={() => setShareOpen(true)}
+                    >
+                      分享应用
+                    </button>
                   </div>
                 </div>
                 <div
@@ -999,6 +1009,15 @@ export default function Workspace() {
           </div>
         )}
       </main>
+      {shareOpen && activeProject && version && (
+        <ShareDialog
+          name={activeProject.name}
+          versionNumber={versionNumber + 1}
+          code={version.code}
+          data={activeProject.appData}
+          onClose={() => setShareOpen(false)}
+        />
+      )}
       {configOpen && (
         <div className="modal-backdrop" onClick={() => setConfigOpen(false)}>
           <section

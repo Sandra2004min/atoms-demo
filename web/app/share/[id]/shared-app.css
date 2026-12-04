@@ -1,0 +1,109 @@
+.shared-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--paper);
+}
+
+.shared-app-topbar {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding-inline: clamp(14px, 3vw, 40px);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.shared-app-brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--accent-dark);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.shared-app-brand:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.shared-app-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: min(100%, 1440px);
+  min-width: 0;
+  margin-inline: auto;
+  padding: 0 clamp(12px, 3vw, 32px) clamp(12px, 3vw, 28px);
+}
+
+.shared-app-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 24px;
+  flex-wrap: wrap;
+  padding: clamp(14px, 2vw, 24px) 2px 14px;
+}
+
+.shared-app-heading h1,
+.shared-app-message h1 {
+  margin: 0;
+  font-size: clamp(1.25rem, 3.3vw, 1.75rem);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.shared-app-heading p,
+.shared-app-message p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.shared-app-frame {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 360px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--white);
+}
+
+.shared-app-warning {
+  margin: 0 0 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--accent-dark);
+  background: var(--accent-wash);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.shared-app-message {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  flex: 1;
+  gap: 12px;
+  padding: 28px 16px;
+  text-align: center;
+}
+
+.shared-app-message button {
+  min-height: 42px;
+  padding-inline: 14px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  color: var(--white);
+  font-weight: 600;
+  background: var(--accent);
+}
+
+.shared-app-message button:hover {
+  background: var(--accent-dark);
+}

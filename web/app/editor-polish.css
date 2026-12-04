@@ -141,16 +141,23 @@
 }
 
 .editor-shell .export-button {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--white);
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--accent-dark);
   font-weight: 700;
   padding-inline: 10px;
 }
 
 .editor-shell .export-button:hover:not(:disabled) {
-  background: var(--accent-dark);
-  border-color: var(--accent-dark);
+  background: var(--accent-wash);
+  border-color: var(--line-strong);
+}
+
+.editor-shell .share-button {
+  min-height: 34px;
+  padding: 5px 10px;
+  white-space: nowrap;
+  font-size: 0.8125rem;
 }
 
 .editor-shell .browser-bar {
@@ -314,6 +321,14 @@
 
   .editor-shell .export-button {
     padding-inline: 7px;
+  }
+
+  .editor-shell .preview-actions {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 5px 0;
+    border-top: 1px solid var(--line);
   }
 
   .version-note {

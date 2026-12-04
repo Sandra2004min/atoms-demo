@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import vm from "node:vm";
 import ts from "typescript";
@@ -38,6 +40,7 @@ function loadModule(relative, globals = {}, cache = new Map()) {
       Request,
       URL,
       ReadableStream,
+      TextDecoder,
       TextEncoder,
       AbortController,
       setTimeout,
@@ -273,6 +276,73 @@ test("API checks input, origin, configuration, and streams real agent events", a
   assert.equal(events.at(-1).type, "result");
 });
 
+test("share creation stores only the selected snapshot and returns private link responses", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "atoms-share-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const globals = { process: { env: { ATOMS_SHARE_DIR: directory } } };
+  const { POST } = loadModule("app/api/shares/route.ts", globals);
+  const { GET } = loadModule("app/api/shares/[id]/route.ts", globals);
+  const forwarded = {
+    "content-type": "application/json",
+    host: "demo.example.test",
+    origin: "https://demo.example.test",
+    "x-forwarded-proto": "https",
+  };
+  const create = (value) => POST(new Request("http://localhost/api/shares", {
+    method: "POST",
+    headers: forwarded,
+    body: JSON.stringify(value),
+  }));
+  const base = { name: "便签板", code: html, messages: ["草稿"], appData: { private: "local" } };
+  const [plain, populated] = await Promise.all([create(base), create({ ...base, data: { note: "示例" } })]);
+  assert.equal(plain.status, 201);
+  assert.equal(populated.status, 201);
+  const [plainId, populatedId] = await Promise.all([plain.json(), populated.json()]);
+  assert.match(plainId.id, /^[a-f0-9]{32}$/);
+  assert.notEqual(plainId.id, populatedId.id);
+
+  const read = (id) => GET(new Request(`https://demo.example.test/api/shares/${id}`), {
+    params: Promise.resolve({ id }),
+  });
+  const snapshotResponse = await read(plainId.id);
+  assert.equal(snapshotResponse.headers.get("cache-control"), "no-store");
+  assert.equal(snapshotResponse.headers.get("x-robots-tag"), "noindex, nofollow");
+  assert.equal(snapshotResponse.headers.get("referrer-policy"), "no-referrer");
+  assert.deepEqual(await snapshotResponse.json(), { name: base.name, code: html });
+  assert.deepEqual(await (await read(populatedId.id)).json(), {
+    name: base.name,
+    code: html,
+    data: { note: "示例" },
+  });
+  assert.equal((await read("unrecognized-id")).status, 404);
+  assert.equal((await read("0".repeat(32))).status, 404);
+  assert.deepEqual((await readdir(directory)).sort(), [`${plainId.id}.json`, `${populatedId.id}.json`].sort());
+});
+
+test("sharing rejects cross-origin or malformed submissions and reports unavailable storage", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "atoms-share-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const module = loadModule("app/api/shares/route.ts", { process: { env: { ATOMS_SHARE_DIR: directory } } });
+  const create = (body, origin = "https://demo.example.test") => module.POST(new Request("https://demo.example.test/api/shares", {
+    method: "POST",
+    headers: { origin, "content-type": "application/json" },
+    body,
+  }));
+  const valid = JSON.stringify({ name: "Read", code: html });
+  assert.equal((await create(valid, "https://another.example.test")).status, 403);
+  assert.equal((await create("{invalid")).status, 400);
+  assert.equal((await create(JSON.stringify({ name: "Read", code: html, data: { invalid: 2 } }))).status, 400);
+  assert.equal((await create(" ".repeat(1_750_001))).status, 413);
+  assert.deepEqual(await readdir(directory), []);
+  const vercel = loadModule("app/api/shares/route.ts", { process: { env: { VERCEL: "1" } } });
+  assert.deepEqual(await vercel.GET().json(), { available: false });
+  assert.equal((await vercel.POST(new Request("https://demo.example.test/api/shares", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: valid,
+  }))).status, 503);
+});
+
 test("sandbox storage bridge restores and persists data, escaping HTML payloads", () => {
   const { previewDocument } = loadModule("lib/preview.ts");
   const source = previewDocument(
@@ -281,6 +351,17 @@ test("sandbox storage bridge restores and persists data, escaping HTML payloads"
     "test-channel",
   );
   assert.ok(source.includes("connect-src 'none'"));
+  assert.ok(source.includes("img-src data: blob: https:;"));
+  const sharedMarkup = html.replace("<head>", "<!-- app document --><head>");
+  const sharedSource = previewDocument(
+    sharedMarkup,
+    {},
+    "shared-test-channel",
+    { shared: true },
+  );
+  assert.ok(sharedSource.includes("img-src data: blob:;"));
+  assert.ok(sharedSource.startsWith('<!doctype html><meta http-equiv="Content-Security-Policy"'));
+  assert.ok(sharedSource.indexOf("shared-test-channel") < sharedSource.indexOf("<!-- app document -->"));
   const bridge = source.match(/<script>([\s\S]*?)<\/script>/)[1];
   const messages = [];
   const window = {};

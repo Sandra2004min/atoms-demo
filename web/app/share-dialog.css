@@ -1,0 +1,131 @@
+.share-dialog {
+  box-sizing: border-box;
+  width: min(30rem, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  margin: auto;
+  padding: clamp(16px, 4vw, 25px);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  box-shadow: 0 18px 60px #2a193433;
+}
+
+.share-dialog::backdrop {
+  background: #28183280;
+}
+
+.share-dialog-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.share-dialog h2 {
+  margin: 0 0 4px;
+  font-size: 1.375rem;
+}
+
+.share-dialog p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.share-options {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  margin: 16px 0 0;
+  border: 0;
+}
+
+.share-options legend {
+  padding: 0 0 7px;
+  font-weight: 700;
+}
+
+.share-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--white);
+  cursor: pointer;
+}
+
+.share-choice:has(input:checked) {
+  background: var(--accent-wash);
+  border-color: var(--line-strong);
+}
+
+.share-choice:has(input:disabled) {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.share-choice input {
+  flex: 0 0 auto;
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+
+.share-choice strong,
+.share-choice span span {
+  display: block;
+  font-size: 0.875rem;
+}
+
+.share-choice span span {
+  margin-top: 4px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.share-result label {
+  display: block;
+  margin: 14px 0 5px;
+  font-weight: 700;
+}
+
+.share-result input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.share-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.share-dialog-actions a {
+  display: inline-flex;
+  align-items: center;
+}
+
+.share-dialog .share-error,
+.share-dialog .share-feedback {
+  margin-top: 10px;
+}
+
+.share-dialog .share-error {
+  color: #913e53;
+}
