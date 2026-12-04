@@ -35,19 +35,9 @@
   width: min(100%, 1440px);
   min-width: 0;
   margin-inline: auto;
-  padding: 0 clamp(12px, 3vw, 32px) clamp(12px, 3vw, 28px);
+  padding: clamp(12px, 2vw, 24px) clamp(12px, 3vw, 32px) clamp(12px, 3vw, 28px);
 }
 
-.shared-app-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px 24px;
-  flex-wrap: wrap;
-  padding: clamp(14px, 2vw, 24px) 2px 14px;
-}
-
-.shared-app-heading h1,
 .shared-app-message h1 {
   margin: 0;
   font-size: var(--text-title);
@@ -55,7 +45,6 @@
   overflow-wrap: anywhere;
 }
 
-.shared-app-heading p,
 .shared-app-message p {
   margin: 0;
   color: var(--muted);

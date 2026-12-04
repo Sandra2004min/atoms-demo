@@ -53,7 +53,7 @@ export default function ShareDialog({
         const response = await fetch("/api/shares", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, code: appCode, data: includeData && hasData ? data : undefined }),
+          body: JSON.stringify({ code: appCode, data: includeData && hasData ? data : undefined }),
           signal: request.signal,
         });
         const payload = (await response.json().catch(() => null)) as {

@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { previewDocument } from "@/lib/preview";
 
 type AppData = Record<string, string>;
-type Snapshot = { name: string; code: string; data?: AppData };
+type Snapshot = { code: string; data?: AppData };
 type ShareState =
   | { status: "loading" | "missing" | "error" }
   | { status: "ready"; snapshot: Snapshot };
@@ -81,14 +81,11 @@ function SharedCanvas({ id, snapshot }: { id: string; snapshot: Snapshot }) {
 
   return (
     <main className="shared-app-main">
-      <div className="shared-app-heading">
-        <h1>{snapshot.name}</h1>
-        <p role="status">
-          {storageUnavailable
-            ? "浏览器暂时无法保存本次操作，刷新后可能丢失更改。"
-            : "试用时的数据保存在当前浏览器。"}
+      {storageUnavailable && (
+        <p className="shared-app-warning" role="status">
+          浏览器暂时无法保存本次操作，刷新后可能丢失更改。
         </p>
-      </div>
+      )}
       {runtimeError && (
         <p className="shared-app-warning" role="alert">
           应用运行遇到问题。{runtimeError}
@@ -97,7 +94,7 @@ function SharedCanvas({ id, snapshot }: { id: string; snapshot: Snapshot }) {
       <iframe
         className="shared-app-frame"
         ref={frame}
-        title={snapshot.name}
+        title="分享的应用"
         sandbox="allow-scripts allow-forms"
         referrerPolicy="no-referrer"
         srcDoc={preview.html}

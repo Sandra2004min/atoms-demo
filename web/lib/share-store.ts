@@ -4,7 +4,6 @@ import { validateHtml } from "./generator";
 import { requestEnv } from "./server-env";
 
 type ShareSnapshot = {
-  name: string;
   code: string;
   data?: Record<string, string>;
 };
@@ -22,14 +21,8 @@ export function shareDirectory(): string | undefined {
 
 export function shareSnapshot(value: unknown): ShareSnapshot | undefined {
   if (!value || typeof value !== "object" || Array.isArray(value)) return;
-  const { name, code, data } = value as Partial<ShareSnapshot>;
-  if (
-    typeof name !== "string" ||
-    !name.trim() ||
-    name.length > 120 ||
-    typeof code !== "string" ||
-    code.length > 180_000
-  ) return;
+  const { code, data } = value as Partial<ShareSnapshot>;
+  if (typeof code !== "string" || code.length > 180_000) return;
   if (
     data !== undefined && (
       !data ||
@@ -40,10 +33,7 @@ export function shareSnapshot(value: unknown): ShareSnapshot | undefined {
     )
   ) return;
 
-  const html = validateHtml(code);
-  return data === undefined
-    ? { name: name.trim(), code: html }
-    : { name: name.trim(), code: html, data };
+  return { code: validateHtml(code), data };
 }
 
 export async function readShareBody(request: Request): Promise<unknown> {
@@ -99,7 +89,8 @@ export async function loadShare(directory: string, id: string): Promise<ShareSna
   if (!shareIdPattern.test(id)) return;
   try {
     const stored = await readFile(join(directory, `${id}.json`), "utf8");
-    return JSON.parse(stored) as ShareSnapshot;
+    const { code, data } = JSON.parse(stored) as ShareSnapshot;
+    return { code, data };
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }

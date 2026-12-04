@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -342,8 +342,12 @@ test("share creation stores only the selected snapshot and returns private link 
     headers: forwarded,
     body: JSON.stringify(value),
   }));
-  const base = { name: "便签板", code: html, messages: ["草稿"], appData: { private: "local" } };
-  const [plain, populated] = await Promise.all([create(base), create({ ...base, data: { note: "示例" } })]);
+  const base = { code: html, messages: ["草稿"], appData: { private: "local" } };
+  const populatedSnapshot = { code: html, data: { note: "示例" } };
+  const [plain, populated] = await Promise.all([
+    create(base),
+    create({ ...base, ...populatedSnapshot, name: "做一个便签板。" }),
+  ]);
   assert.equal(plain.status, 201);
   assert.equal(populated.status, 201);
   const [plainId, populatedId] = await Promise.all([plain.json(), populated.json()]);
@@ -357,12 +361,12 @@ test("share creation stores only the selected snapshot and returns private link 
   assert.equal(snapshotResponse.headers.get("cache-control"), "no-store");
   assert.equal(snapshotResponse.headers.get("x-robots-tag"), "noindex, nofollow");
   assert.equal(snapshotResponse.headers.get("referrer-policy"), "no-referrer");
-  assert.deepEqual(await snapshotResponse.json(), { name: base.name, code: html });
-  assert.deepEqual(await (await read(populatedId.id)).json(), {
-    name: base.name,
-    code: html,
-    data: { note: "示例" },
-  });
+  assert.deepEqual(await snapshotResponse.json(), { code: html });
+  assert.deepEqual(await (await read(populatedId.id)).json(), populatedSnapshot);
+  const populatedFile = join(directory, `${populatedId.id}.json`);
+  assert.deepEqual(JSON.parse(await readFile(populatedFile, "utf8")), populatedSnapshot);
+  await writeFile(populatedFile, JSON.stringify({ ...populatedSnapshot, name: "做一个便签板。" }));
+  assert.deepEqual(await (await read(populatedId.id)).json(), populatedSnapshot);
   assert.equal((await read("unrecognized-id")).status, 404);
   assert.equal((await read("0".repeat(32))).status, 404);
   assert.deepEqual((await readdir(directory)).sort(), [`${plainId.id}.json`, `${populatedId.id}.json`].sort());
