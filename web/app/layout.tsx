@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./editor-polish.css";
 
 export const metadata: Metadata = {
   title: "Atoms Demo · 网页应用工作台",

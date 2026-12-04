@@ -1,0 +1,278 @@
+.editor-shell {
+  --paper: #faf8fc;
+  --surface: #fff;
+  --ink: #24172e;
+  --muted: #665b70;
+  --quiet: #746a7d;
+  --line: #e7dfed;
+  --line-strong: #d8cbe3;
+  --accent: #652fbd;
+  --accent-dark: #502291;
+  --accent-wash: #f0e8fa;
+  --editor-canvas: #f3eef7;
+  color: var(--ink);
+}
+
+.editor-shell .editor-layout {
+  --editor-gap: clamp(12px, 1.25vw, 20px);
+  --preview-inset: clamp(12px, 1.25vw, 18px);
+  grid-template-columns: clamp(260px, 22vw, 330px) minmax(0, 1fr);
+}
+
+.editor-shell :is(.chat-pane, .preview-pane) {
+  border-radius: 12px;
+}
+
+.editor-shell .chat-pane {
+  background: #fdfbfe;
+}
+
+.editor-shell .preview-pane {
+  background: var(--editor-canvas);
+  border-color: var(--line-strong);
+}
+
+.editor-shell :is(.pane-heading, .preview-toolbar) {
+  min-height: 56px;
+  background: var(--surface);
+}
+
+.editor-shell .pane-heading {
+  padding-inline: 18px;
+  font-size: 15px;
+}
+
+.editor-shell .messages {
+  padding: 20px 17px;
+}
+
+.editor-shell .message.user .message-text {
+  border-color: var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+}
+
+.editor-shell .message.assistant {
+  border-inline-start: 1px solid var(--line-strong);
+  color: var(--muted);
+  padding-inline-start: 12px;
+}
+
+.editor-shell .chat-composer {
+  padding: 13px;
+  background: var(--surface);
+}
+
+.editor-shell .revision-tools button {
+  padding-inline: 9px;
+  background: transparent;
+  border-radius: 7px;
+}
+
+.editor-shell .revision-tools button:hover:not(:disabled) {
+  background: var(--accent-wash);
+  border-color: var(--line-strong);
+}
+
+.editor-shell .compact {
+  border-radius: 9px;
+  background: var(--paper);
+}
+
+.editor-shell .compact:focus-within {
+  background: var(--surface);
+}
+
+.editor-shell .compact textarea {
+  min-height: 78px;
+  max-height: 30vh;
+  padding: 12px 12px 6px;
+}
+
+.editor-shell .compact .prompt-footer {
+  padding: 5px 8px 8px 12px;
+}
+
+.editor-shell .compact .send-button {
+  min-height: 35px;
+  padding-inline: 11px;
+}
+
+.editor-shell .agent-progress {
+  background: var(--paper);
+  border-color: var(--line);
+  border-radius: 8px;
+}
+
+.editor-shell .stages > span {
+  border-top-width: 2px;
+}
+
+.editor-shell .preview-toolbar {
+  padding-inline: var(--preview-inset);
+  column-gap: 10px;
+  row-gap: 0;
+}
+
+.editor-shell .tabs {
+  min-height: 55px;
+  gap: 12px;
+}
+
+.editor-shell .tabs button {
+  padding-inline: 6px;
+  font-size: 14px;
+}
+
+.editor-shell .tabs button:focus-visible {
+  outline-offset: -4px;
+  border-radius: 5px;
+}
+
+.editor-shell .tabs button[aria-selected="true"]::after {
+  left: 5px;
+  right: 5px;
+}
+
+.editor-shell .tabs small {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  line-height: 1.3;
+}
+
+.editor-shell .export-button {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--white);
+  font-weight: 700;
+  padding-inline: 10px;
+}
+
+.editor-shell .export-button:hover:not(:disabled) {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+
+.editor-shell .browser-bar {
+  min-height: 44px;
+  padding-inline: 10px;
+  background: #fbf9fd;
+  border-radius: 9px 9px 0 0;
+}
+
+.editor-shell .address-bar {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.editor-shell .quick-compare {
+  font-weight: 400;
+}
+
+.editor-shell .viewport-controls .active {
+  background: var(--accent-wash);
+  color: var(--accent-dark);
+}
+
+.editor-shell .preview-surface {
+  border-radius: 0 0 9px 9px;
+  box-shadow: 0 3px 9px #24172e0c;
+}
+
+.editor-shell .mobile-preview {
+  background: #ede6f3;
+}
+
+.editor-shell .empty-preview {
+  background: var(--surface);
+}
+
+.editor-shell .preview-status {
+  min-height: 34px;
+}
+
+.editor-shell .code-panel {
+  margin: var(--preview-inset);
+  border-radius: 9px;
+  background: #291d34;
+  overflow: hidden;
+}
+
+.editor-shell .version-history {
+  background: var(--editor-canvas);
+}
+
+.editor-shell :is(.version-entry, .version-comparison) {
+  border-radius: 9px;
+  border-color: var(--line-strong);
+}
+
+.editor-shell .version-entry.is-current {
+  border-inline-start-color: var(--accent);
+}
+
+.editor-shell .version-entry-actions {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.editor-shell .version-layout:last-child figcaption {
+  background: var(--accent-wash);
+  color: var(--accent-dark);
+}
+
+@media (max-width: 720px) {
+  .editor-shell .editor-layout {
+    --editor-gap: 9px;
+    --preview-inset: 9px;
+  }
+
+  .editor-shell .editor-focus-tabs {
+    background: var(--editor-canvas);
+  }
+
+  .editor-shell :is(.pane-heading, .preview-toolbar) {
+    min-height: 48px;
+  }
+
+  .editor-shell .preview-toolbar {
+    padding-block: 0 4px;
+  }
+
+  .editor-shell .tabs {
+    min-height: 47px;
+  }
+
+  .editor-shell .chat-composer {
+    padding: 9px;
+  }
+
+  .editor-shell .messages {
+    padding: 15px 13px;
+  }
+
+  .editor-shell .compact textarea {
+    min-height: 62px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 440px) {
+  .editor-shell .editor-layout {
+    --editor-gap: 7px;
+    --preview-inset: 7px;
+  }
+
+  .editor-shell :is(.tabs, .preview-toolbar) {
+    column-gap: 6px;
+  }
+
+  .editor-shell .tabs button {
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+
+  .editor-shell .export-button {
+    padding-inline: 7px;
+  }
+}

@@ -14,21 +14,8 @@ import {
   READING_SAMPLE_REVISION_CODE,
 } from "@/lib/sample";
 import VersionHistory from "./version-history";
+import Welcome from "./welcome";
 
-const prompts = [
-  {
-    title: "读书清单",
-    text: "做一个读书清单。可以添加书名和作者，标记想读、在读或已读，支持筛选并记住阅读进度。",
-  },
-  {
-    title: "随手便签",
-    text: "做一个可以搜索的便签板。支持新增、编辑和删除便签，刷新后保留内容。",
-  },
-  {
-    title: "番茄时钟",
-    text: "做一个番茄钟。可以设置专注和休息时长，支持开始、暂停和重置，记住上次设置。",
-  },
-];
 const stages = ["plan", "build", "check"] as const;
 const stageNames = { plan: "分析需求", build: "写代码", check: "检查文件" };
 const exampleName = "读书清单 · 示例";
@@ -109,6 +96,7 @@ export default function Workspace() {
   const [compareOnOpen, setCompareOnOpen] = useState(false);
   const [mobilePane, setMobilePane] = useState<"chat" | "preview">("chat");
   const [mobile, setMobile] = useState(false);
+  const [previewFocus, setPreviewFocus] = useState(false);
   const [sidebar, setSidebar] = useState(false);
   const [reload, setReload] = useState(0);
   const [runtimeError, setRuntimeError] = useState("");
@@ -252,14 +240,15 @@ export default function Workspace() {
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
   }, [preview.channel, activeId]);
-  function choose(id: string) {
+  function choose(id: string, view: "preview" | "history" = "preview") {
     if (busy) return;
     setActiveId(id);
     setError("");
     setInput("");
     setSidebar(false);
-    setTab("preview");
-    setCompareOnOpen(false);
+    setTab(view);
+    setCompareOnOpen(view === "history");
+    setPreviewFocus(false);
     setMobilePane(id ? "preview" : "chat");
   }
   function createProject() {
@@ -269,11 +258,11 @@ export default function Workspace() {
   function patchProject(id: string, update: (project: Project) => Project) {
     setProjects((current) => current.map((p) => (p.id === id ? update(p) : p)));
   }
-  function openSample() {
+  function openSample(view: "preview" | "history" = "preview") {
     if (!loaded || running.current) return;
     const existing = projects.find(isReadingExample);
     if (existing) {
-      choose(existing.id);
+      choose(existing.id, view);
       return;
     }
     const project = newProject(exampleName);
@@ -301,7 +290,7 @@ export default function Workspace() {
       },
     ];
     setProjects((current) => [project, ...current]);
-    choose(project.id);
+    choose(project.id, view);
   }
   function selectPrompt(prompt: string, append = false) {
     setInput((current) => {
@@ -520,6 +509,19 @@ export default function Workspace() {
             <strong>{activeProject?.name ?? "新建项目"}</strong>
           </div>
           <div className="top-actions">
+            {activeProject && (
+              <button
+                className="text-button preview-focus-button"
+                type="button"
+                aria-pressed={previewFocus}
+                onClick={() => {
+                  if (!previewFocus) setTab("preview");
+                  setPreviewFocus(!previewFocus);
+                }}
+              >
+                专注预览
+              </button>
+            )}
             <button
               className="model-button"
               onClick={() => {
@@ -555,105 +557,15 @@ export default function Workspace() {
           </div>
         )}
         {!activeProject ? (
-          <section className="welcome">
-            <div className="welcome-inner">
-              <div className="welcome-content">
-                <p className="eyebrow">新建项目</p>
-                <h1>
-                  动手做个<span>小应用。</span>
-                </h1>
-                <p className="welcome-description">
-                  写下需求，生成一个可以直接试用的网页。打开预览后，随时提出修改。
-                </p>
-                <form
-                  className="prompt-box"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    void submit();
-                  }}
-                >
-                  <textarea
-                    ref={composerRef}
-                    aria-label="描述你的应用需求"
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    placeholder="例如，做一个读书清单，可以记录读到哪一章。"
-                    maxLength={4000}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-                        e.preventDefault();
-                        void submit();
-                      }
-                    }}
-                  />
-                  <div className="prompt-footer">
-                    <span>Ctrl / ⌘ + Enter</span>
-                    <button
-                      type="submit"
-                      className="send-button"
-                      disabled={!input.trim() || !loaded}
-                    >
-                      生成应用
-                    </button>
-                  </div>
-                </form>
-                <p className="suggestions-label">试试这些需求</p>
-                <div className="suggestions">
-                  {prompts.map(({ title, text }) => (
-                    <button
-                      key={title}
-                      type="button"
-                      onClick={() => selectPrompt(text)}
-                    >
-                      {title}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <article
-                className="welcome-example"
-                aria-labelledby="example-title"
-              >
-                <div className="example-top">
-                  <span>示例项目</span>
-                </div>
-                <div className="example-art" aria-hidden="true">
-                  <div className="example-paper">
-                    <small>我的书单</small>
-                    <strong>读书清单</strong>
-                    <div className="example-books">
-                      <span>
-                        <i />
-                        长日将尽
-                      </span>
-                      <span>
-                        <i />
-                        始于极限
-                      </span>
-                      <span>
-                        <i />
-                        看不见的城市
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <div className="example-details">
-                  <div>
-                    <h2 id="example-title">读书清单</h2>
-                    <p>试着添加一本书，或对照加入搜索前后的页面。</p>
-                  </div>
-                  <button
-                    className="sample-link"
-                    type="button"
-                    onClick={openSample}
-                    disabled={!loaded}
-                  >
-                    打开示例
-                  </button>
-                </div>
-              </article>
-            </div>
-          </section>
+          <Welcome
+            input={input}
+            loaded={loaded}
+            composerRef={composerRef}
+            onInput={setInput}
+            onPrompt={selectPrompt}
+            onSubmit={() => void submit()}
+            onSample={openSample}
+          />
         ) : (
           <div className="editor-shell">
             <div className="editor-focus-tabs" aria-label="移动端工作区">
@@ -672,7 +584,11 @@ export default function Workspace() {
                 工作区
               </button>
             </div>
-            <div className="editor-layout" data-mobile-pane={mobilePane}>
+            <div
+              className="editor-layout"
+              data-mobile-pane={mobilePane}
+              data-focused={previewFocus}
+            >
               <section className="chat-pane" aria-label="与智能体对话">
                 <div className="pane-heading">对话</div>
                 <div className="messages" ref={messagesRef}>
@@ -957,7 +873,7 @@ export default function Workspace() {
                       </div>
                       <div className="preview-status">
                         <span>{version ? "可以直接操作预览" : "等待生成"}</span>
-                        <span>{mobile ? "移动端 · 390px" : "自适应桌面"}</span>
+                        <span>{mobile ? "手机预览 · 最大 390px" : "自适应桌面"}</span>
                       </div>
                     </>
                   )}
