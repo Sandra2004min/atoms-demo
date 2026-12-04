@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   newProject,
   type AgentEvent,
+  type ChangeSummary,
   type Project,
   type Version,
 } from "@/lib/types";
@@ -21,6 +22,16 @@ const stageNames = { plan: "分析需求", build: "写代码", check: "检查文
 const exampleName = "读书清单 · 示例";
 const examplePrompt = "制作一份读书清单，记录书名、作者和阅读状态。";
 const exampleRevisionPrompt = "增加搜索，可以按书名和作者查找。";
+const exampleTrialPrompt =
+  "给在读的书加上阅读进度。每本在读的书都可以记录已读页数和总页数，列表显示进度百分比，刷新后保留。保留书单、搜索、阅读状态和现有数据。";
+const exampleSummary: ChangeSummary = {
+  description: "可以添加书籍并按阅读状态筛选，书单会保存在当前浏览器。",
+  tryIt: "点「添加书籍」，填写书名和作者。",
+};
+const exampleRevisionSummary: ChangeSummary = {
+  description: "书单上方新增了搜索框，可以按书名或作者查找。",
+  tryIt: "在搜索框里输入「卡尔维诺」。",
+};
 const revisionIdeas = [
   {
     label: "优化手机版",
@@ -52,14 +63,22 @@ function refreshReadingExample(project: Project): Project {
   const [base, revision, ...laterVersions] = project.versions;
   if (
     base.code === READING_SAMPLE_CODE &&
-    revision.code === READING_SAMPLE_REVISION_CODE
+    revision.code === READING_SAMPLE_REVISION_CODE &&
+    base.summary &&
+    revision.summary &&
+    revision.baseVersionId === base.id
   )
     return project;
   return {
     ...project,
     versions: [
-      { ...base, code: READING_SAMPLE_CODE },
-      { ...revision, code: READING_SAMPLE_REVISION_CODE },
+      { ...base, code: READING_SAMPLE_CODE, summary: exampleSummary },
+      {
+        ...revision,
+        code: READING_SAMPLE_REVISION_CODE,
+        summary: exampleRevisionSummary,
+        baseVersionId: base.id,
+      },
       ...laterVersions,
     ],
   };
@@ -109,15 +128,29 @@ export default function Workspace() {
   const projectsRef = useRef(projects);
   projectsRef.current = projects;
   const activeProject = projects.find((p) => p.id === activeId);
-  const version = activeProject?.versions.find(
-    (v) => v.id === activeProject.activeVersionId,
+  const versions = activeProject?.versions ?? [];
+  const versionNumber = versions.findIndex(
+    (v) => v.id === activeProject?.activeVersionId,
   );
-  const versionNumber =
-    activeProject?.versions.findIndex((v) => v.id === version?.id) ?? -1;
+  const version = versions[versionNumber];
+  const baseVersionNumber = versions.findIndex(
+    (item, index) => index < versionNumber && item.id === version?.baseVersionId,
+  );
+  const previousVersionNumber =
+    baseVersionNumber >= 0 ? baseVersionNumber : versionNumber - 1;
+  const previousVersion = versions[previousVersionNumber];
   const comparisonVersion =
-    activeProject?.versions[
-      versionNumber > 0 ? versionNumber - 1 : versionNumber + 1
-    ];
+    previousVersion ?? (versionNumber === 0 ? versions[1] : undefined);
+  const showExampleTrial = Boolean(
+    version && versionNumber < 2 && activeProject && isReadingExample(activeProject),
+  );
+  const changeDescription =
+    version?.summary?.description ??
+    (previousVersion
+      ? version.code === previousVersion.code
+        ? "网页代码与上一版相同。"
+        : "打开版本对照，查看新版和上一版的页面布局。"
+      : "初版网页已就绪，可以直接在预览中操作。");
   const running = useRef(false);
 
   async function refreshConfig() {
@@ -272,6 +305,7 @@ export default function Workspace() {
       code: READING_SAMPLE_CODE,
       prompt: examplePrompt,
       plan: ["添加书籍，按阅读状态筛选", "在浏览器中保存书单"],
+      summary: exampleSummary,
     };
     const revision: Version = {
       ...sample,
@@ -279,6 +313,8 @@ export default function Workspace() {
       code: READING_SAMPLE_REVISION_CODE,
       prompt: exampleRevisionPrompt,
       plan: ["加入书名和作者搜索", "保留阅读状态与现有书单"],
+      summary: exampleRevisionSummary,
+      baseVersionId: sample.id,
     };
     project.versions = [sample, revision];
     project.activeVersionId = revision.id;
@@ -286,7 +322,7 @@ export default function Workspace() {
       {
         id: crypto.randomUUID(),
         role: "assistant",
-        text: "这是内置示例。试着搜索一本书，或在「版本」中对照加入搜索前后的页面。",
+        text: "这是内置读书清单。可以先在预览里搜索一本书，再用「试着改一次」继续修改。",
       },
     ];
     setProjects((current) => [project, ...current]);
@@ -298,7 +334,12 @@ export default function Workspace() {
       if (current.includes(prompt)) return current;
       return `${current.trimEnd()}\n${prompt}`.slice(0, 4000);
     });
-    composerRef.current?.focus();
+    requestAnimationFrame(() => composerRef.current?.focus());
+  }
+  function tryExampleRevision() {
+    setPreviewFocus(false);
+    setMobilePane("chat");
+    selectPrompt(exampleTrialPrompt, true);
   }
   async function copyCode(code: string) {
     try {
@@ -375,6 +416,8 @@ export default function Workspace() {
             code: event.code,
             plan: event.plan,
             prompt: prompt.trim(),
+            summary: event.summary,
+            baseVersionId: version?.id,
           };
           patchProject(id, (p) => ({
             ...p,
@@ -796,6 +839,7 @@ export default function Workspace() {
                             <button
                               className="quick-compare"
                               type="button"
+                              title={previousVersion ? `对照版本 ${previousVersionNumber + 1}` : undefined}
                               onClick={() => {
                                 setCompareOnOpen(true);
                                 setTab("history");
@@ -804,7 +848,7 @@ export default function Workspace() {
                                   ?.focus();
                               }}
                             >
-                              对照版本
+                              {previousVersion ? "对照上一版" : "对照版本"}
                             </button>
                           )}
                         </div>
@@ -835,6 +879,27 @@ export default function Workspace() {
                           </button>
                         </div>
                       </div>
+                      {version && (
+                        <section className="version-note" aria-labelledby="version-note-title">
+                          <div className="version-note-copy">
+                            <h2 id="version-note-title">本次改动</h2>
+                            <p>{changeDescription}</p>
+                            {version.summary?.tryIt && (
+                              <p className="version-note-tip">{version.summary.tryIt}</p>
+                            )}
+                          </div>
+                          {showExampleTrial && (
+                            <button
+                              className="secondary-button"
+                              type="button"
+                              disabled={busy}
+                              onClick={tryExampleRevision}
+                            >
+                              试着改一次
+                            </button>
+                          )}
+                        </section>
+                      )}
                       {runtimeError && (
                         <div className="runtime-error" role="alert">
                           预览运行出错 · {runtimeError}

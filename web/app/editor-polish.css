@@ -169,6 +169,46 @@
   font-weight: 400;
 }
 
+.version-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  flex-shrink: 0;
+  margin-inline: var(--preview-inset);
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-top: 0;
+  background: var(--surface);
+}
+
+.version-note-copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.version-note h2 {
+  margin: 0 0 4px;
+  color: var(--accent-dark);
+  font-size: 0.875rem;
+}
+
+.version-note p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.version-note .version-note-tip {
+  margin-top: 3px;
+  color: var(--muted);
+}
+
+.version-note button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .editor-shell .viewport-controls .active {
   background: var(--accent-wash);
   color: var(--accent-dark);
@@ -274,5 +314,16 @@
 
   .editor-shell .export-button {
     padding-inline: 7px;
+  }
+
+  .version-note {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    padding: 9px 10px;
+  }
+
+  .version-note button {
+    min-height: 36px;
   }
 }

@@ -51,6 +51,8 @@ function loadModule(relative, globals = {}, cache = new Map()) {
 }
 const html =
   "<!DOCTYPE html><html><head><title>test</title></head><body><button>测试</button></body></html>";
+const withSummary = (document, summary) =>
+  document.replace("<head>", `<head>\n<!-- ATOMS_CHANGES: ${summary} -->`);
 
 test("HTML validation rejects incomplete documents and remote scripts", () => {
   const { validateHtml } = loadModule("lib/generator.ts");
@@ -68,6 +70,8 @@ test("HTML validation rejects incomplete documents and remote scripts", () => {
 
 test("agent generates a plan and code, passing current code into both calls", async () => {
   const requests = [];
+  const updatedHtml = html.replace("</body>", '<p id="count">0</p></body>');
+  const summary = { description: "在按钮下显示点击次数。", tryIt: "点击按钮查看次数。" };
   const { generate } = loadModule("lib/generator.ts", {
     process: {
       env: {
@@ -83,7 +87,9 @@ test("agent generates a plan and code, passing current code into both calls", as
           {
             finish_reason: "stop",
             message: {
-              content: requests.length === 1 ? '["保留按钮","新增计数"]' : html,
+              content: requests.length === 1
+                ? '["保留按钮","新增计数"]'
+                : `生成结果\n\`\`\`html\n${withSummary(updatedHtml, JSON.stringify(summary))}\n\`\`\`\n完成。`,
             },
           },
         ],
@@ -98,9 +104,106 @@ test("agent generates a plan and code, passing current code into both calls", as
     events.map((e) => e.type),
     ["stage", "plan", "stage", "stage", "result"],
   );
-  assert.equal(events.at(-1).code, html);
+  assert.equal(events.at(-1).code, updatedHtml);
+  assert.equal(events.at(-1).summary.description, summary.description);
+  assert.equal(events.at(-1).summary.tryIt, summary.tryIt);
+  assert.equal(requests.length, 2);
   assert.ok(requests.every((r) => r.body.messages[1].content.includes(html)));
   assert.equal(requests[0].url, "https://provider.test/v1/chat/completions");
+});
+
+test("the agent can summarize validated HTML when the inline comment is missing", async () => {
+  const updatedHtml = html
+    .replace("</head>", "<style>/* stylesheet */</style></head>")
+    .replace("测试", "搜索书籍");
+  const requests = [];
+  const summary = { description: "在工具栏增加搜索按钮。", tryIt: "点击搜索书籍。" };
+  const { generate } = loadModule("lib/generator.ts", {
+    process: { env: { MODEL_API_KEY: "test" } },
+    fetch: async (_url, options) => {
+      requests.push(JSON.parse(options.body));
+      const content = ['["编辑按钮"]', updatedHtml, `\`\`\`json\n${JSON.stringify(summary)}\n\`\`\``];
+      return Response.json({ choices: [{ message: { content: content[requests.length - 1] } }] });
+    },
+  });
+  const events = [];
+  await generate("编辑按钮", html, new AbortController().signal, (event) => events.push(event));
+  const result = events.at(-1);
+  assert.equal(result.code, updatedHtml);
+  assert.equal(result.summary.description, summary.description);
+  assert.equal(result.summary.tryIt, summary.tryIt);
+  assert.equal(requests.length, 3);
+  assert.equal(requests[2].max_tokens, 400);
+  const evidence = requests[2].messages[1].content;
+  assert.match(evidence, /<button>测试<\/button>/);
+  assert.match(evidence, /<button>搜索书籍<\/button>/);
+  assert.doesNotMatch(evidence, /stylesheet/);
+});
+
+test("failed or malformed fallback summaries leave valid HTML available and identical HTML skips the fallback", async () => {
+  const updatedHtml = html.replace("测试", "修改后的按钮");
+  const validSummary = '{"description":"更新了按钮。","tryIt":"点击按钮。"}';
+  const cases = [
+    [updatedHtml, updatedHtml, new Response("unavailable", { status: 503 })],
+    [withSummary(updatedHtml, "{broken"), updatedHtml, Response.json({
+      choices: [{ message: { content: '{"description":"改动","tryIt":[]}' } }],
+    })],
+    [withSummary(html, validSummary), html, null],
+  ];
+  for (const [output, expected, fallbackResponse] of cases) {
+    let count = 0;
+    const { generate } = loadModule("lib/generator.ts", {
+      process: { env: { MODEL_API_KEY: "test" } },
+      fetch: async () => {
+        if (++count === 3) return fallbackResponse;
+        return Response.json({ choices: [{ message: { content: count === 1 ? '["编辑按钮"]' : output } }] });
+      },
+    });
+    const events = [];
+    await generate("编辑按钮", html, new AbortController().signal, (event) =>
+      events.push(event),
+    );
+    const result = events.at(-1);
+    assert.equal(result.type, "result");
+    assert.equal(result.code, expected);
+    assert.equal(result.summary, undefined);
+    assert.equal(count, fallbackResponse ? 3 : 2);
+  }
+});
+
+test("summary timeout retains the app, while request cancellation prevents a result", async () => {
+  for (const cancelParent of [false, true]) {
+    let count = 0;
+    let summaryTimeout = 0;
+    const controller = new AbortController();
+    const { generate } = loadModule("lib/generator.ts", {
+      process: { env: { MODEL_API_KEY: "test" } },
+      setTimeout(callback, delay) {
+        summaryTimeout = delay;
+        return setTimeout(callback, 0);
+      },
+      fetch: async (_url, { signal }) => {
+        if (++count === 3) {
+          return new Promise((_, reject) => {
+            signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+            if (cancelParent) controller.abort();
+          });
+        }
+        return Response.json({ choices: [{ message: { content: count === 1 ? '["实现按钮"]' : html } }] });
+      },
+    });
+    const events = [];
+    const generation = generate("实现按钮", "", controller.signal, (event) => events.push(event));
+    if (cancelParent) {
+      await assert.rejects(generation, { name: "AbortError" });
+      assert.ok(!events.some((event) => event.type === "result"));
+    } else {
+      await generation;
+      assert.equal(events.at(-1).code, html);
+      assert.equal(events.at(-1).summary, undefined);
+    }
+    assert.equal(summaryTimeout, 14_000);
+  }
 });
 
 test("provider errors and truncation never produce a success result", async () => {
