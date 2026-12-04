@@ -43,7 +43,7 @@ export default function Welcome({
             你想做<span>什么应用？</span>
           </h1>
           <p className="welcome-description">
-            用一句话描述你的想法，生成可以直接试用的网页应用。
+            描述你的想法，生成一个可以直接试用的网页应用。
           </p>
           <form
             className="prompt-box"
@@ -55,6 +55,7 @@ export default function Welcome({
             <textarea
               ref={composerRef}
               aria-label="描述你的应用需求"
+              aria-keyshortcuts="Control+Enter Meta+Enter"
               value={input}
               onChange={(event) => onInput(event.target.value)}
               placeholder="例如，做一个便签板，可以按标题搜索，刷新后保留内容。"
@@ -71,7 +72,6 @@ export default function Welcome({
               }}
             />
             <div className="prompt-footer">
-              <span className="welcome-shortcut">Ctrl / ⌘ + Enter</span>
               <button
                 type="submit"
                 className="send-button"
@@ -82,7 +82,6 @@ export default function Welcome({
             </div>
           </form>
           <div className="welcome-suggestions" role="group" aria-label="示例需求">
-            <span>从这里开始</span>
             {prompts.map(({ title, text }) => (
               <button
                 key={title}
@@ -98,10 +97,9 @@ export default function Welcome({
 
         <section className="sample-showcase" aria-labelledby="sample-title">
           <div className="sample-guide">
-            <p className="sample-label">可试用示例</p>
             <h2 id="sample-title">读书清单</h2>
             <p className="sample-description">
-              添加一本书，试试按书名或作者搜索，再对照加入搜索前后的两个版本。
+              添加书籍、搜索作者、对照版本。
             </p>
             <div className="sample-actions">
               <button
@@ -123,10 +121,6 @@ export default function Welcome({
 
           <div className="sample-stage" aria-hidden="true">
             <div className="sample-window">
-              <div className="sample-window-bar">
-                <span>应用预览</span>
-                <span>版本 2</span>
-              </div>
               <div className="sample-window-body">
                 <div className="sample-window-title">
                   <strong>读书清单</strong>

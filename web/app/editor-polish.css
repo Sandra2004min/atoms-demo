@@ -39,7 +39,7 @@
 
 .editor-shell .pane-heading {
   padding-inline: 18px;
-  font-size: 15px;
+  font-size: var(--text-body);
 }
 
 .editor-shell .messages {
@@ -121,7 +121,7 @@
 
 .editor-shell .tabs button {
   padding-inline: 6px;
-  font-size: 14px;
+  font-size: var(--text-label);
 }
 
 .editor-shell .tabs button:focus-visible {
@@ -132,12 +132,6 @@
 .editor-shell .tabs button[aria-selected="true"]::after {
   left: 5px;
   right: 5px;
-}
-
-.editor-shell .tabs small {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  line-height: 1.3;
 }
 
 .editor-shell .export-button {
@@ -157,7 +151,7 @@
   min-height: 34px;
   padding: 5px 10px;
   white-space: nowrap;
-  font-size: 0.8125rem;
+  font-size: var(--text-label);
 }
 
 .editor-shell .browser-bar {
@@ -173,7 +167,7 @@
 }
 
 .editor-shell .quick-compare {
-  font-weight: 400;
+  font-weight: 700;
 }
 
 .version-note {
@@ -197,18 +191,20 @@
 .version-note h2 {
   margin: 0 0 4px;
   color: var(--accent-dark);
-  font-size: 0.875rem;
+  font-size: var(--text-body);
+  font-weight: 700;
 }
 
 .version-note p {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--text-body);
   line-height: 1.5;
 }
 
 .version-note .version-note-tip {
   margin-top: 3px;
   color: var(--muted);
+  font-size: var(--text-label);
 }
 
 .version-note button {
@@ -232,10 +228,6 @@
 
 .editor-shell .empty-preview {
   background: var(--surface);
-}
-
-.editor-shell .preview-status {
-  min-height: 34px;
 }
 
 .editor-shell .code-panel {
@@ -300,7 +292,7 @@
 
   .editor-shell .compact textarea {
     min-height: 62px;
-    font-size: 16px;
+    font-size: var(--text-body);
   }
 }
 
@@ -316,11 +308,24 @@
 
   .editor-shell .tabs button {
     padding-inline: 4px;
-    font-size: 13px;
+    font-size: var(--text-label);
   }
 
   .editor-shell .export-button {
     padding-inline: 7px;
+  }
+
+  .editor-shell .browser-bar {
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+
+  .editor-shell .address-bar {
+    min-width: max-content;
+  }
+
+  .editor-shell .viewport-controls {
+    margin-inline-start: auto;
   }
 
   .editor-shell .preview-actions {

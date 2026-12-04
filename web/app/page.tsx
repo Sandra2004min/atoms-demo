@@ -489,9 +489,7 @@ export default function Workspace() {
           disabled={busy || !loaded}
           aria-label="Atoms Demo 首页"
         >
-          <span>
-            Atoms<small>Demo</small>
-          </span>
+          Atoms Demo
         </button>
         <button
           className="new-project"
@@ -790,9 +788,6 @@ export default function Workspace() {
                         }}
                       >
                         {label}
-                        {id === "history" && (
-                          <small>{activeProject.versions.length}</small>
-                        )}
                       </button>
                     ))}
                   </div>
@@ -874,6 +869,7 @@ export default function Workspace() {
                           <button
                             className={`text-button ${mobile ? "active" : ""}`}
                             aria-label="手机预览"
+                            title="宽度最大 390px"
                             aria-pressed={mobile}
                             onClick={() => setMobile(true)}
                           >
@@ -946,21 +942,12 @@ export default function Workspace() {
                           </div>
                         )}
                       </div>
-                      <div className="preview-status">
-                        <span>{version ? "可以直接操作预览" : "等待生成"}</span>
-                        <span>{mobile ? "手机预览 · 最大 390px" : "自适应桌面"}</span>
-                      </div>
                     </>
                   )}
                   {tab === "code" && (
                     <div className="code-panel">
                       <div className="code-filename">
                         index.html
-                        <span>
-                          {version
-                            ? `${version.code.split("\n").length} 行`
-                            : "暂无代码"}
-                        </span>
                         {version && (
                           <button
                             className="code-copy"

@@ -23,11 +23,11 @@
 .version-history h2,
 .version-history h3 {
   margin: 0;
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .version-history h2 {
-  font-size: 1.375rem;
+  font-size: var(--text-title);
   letter-spacing: -.035em;
 }
 
@@ -35,7 +35,7 @@
 .version-comparison-heading p {
   margin: 6px 0 0;
   color: var(--muted, #655e70);
-  font-size: .875rem;
+  font-size: var(--text-label);
   line-height: 1.65;
 }
 
@@ -79,7 +79,7 @@
 
 .version-entry-meta h3,
 .version-comparison-heading h3 {
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
 .version-current {
@@ -88,13 +88,13 @@
   background: var(--accent-wash, #eee6fa);
   padding: 2px 6px;
   color: var(--accent-dark, #51317f);
-  font-size: .75rem;
+  font-size: var(--text-label);
 }
 
 .version-entry-meta time {
   margin-inline-start: auto;
   color: var(--muted, #655e70);
-  font-size: .75rem;
+  font-size: var(--text-label);
   font-variant-numeric: tabular-nums;
 }
 
@@ -102,13 +102,13 @@
   margin: 12px 0 6px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: .9375rem;
+  font-size: var(--text-body);
   line-height: 1.6;
 }
 
 .version-plan {
   color: var(--muted, #655e70);
-  font-size: .8125rem;
+  font-size: var(--text-label);
   line-height: 1.65;
 }
 
@@ -143,7 +143,7 @@
   padding: 5px 10px;
   background: transparent;
   color: var(--ink, #272132);
-  font-size: .8125rem;
+  font-size: var(--text-label);
 }
 
 .version-action:hover:not(:disabled),
@@ -198,7 +198,7 @@
   border-bottom: 1px solid var(--line, #ded6e7);
   background: var(--paper, #f8f5fb);
   color: var(--muted, #655e70);
-  font-size: .8125rem;
+  font-size: var(--text-label);
 }
 
 .version-layout iframe {

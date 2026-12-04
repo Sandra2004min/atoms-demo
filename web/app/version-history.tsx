@@ -93,7 +93,7 @@ export default function VersionHistory({
           <header className="version-comparison-heading">
             <div>
               <h3>布局对照</h3>
-              <p>这里展示初始布局。切到「预览」可操作当前版本。</p>
+              <p>对照初始布局，切到「预览」试用。</p>
             </div>
             <button
               type="button"

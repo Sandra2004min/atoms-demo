@@ -39,9 +39,9 @@
 .welcome-hero h1 {
   margin: 0;
   color: var(--ink);
-  font-size: clamp(2.25rem, 5.2vw, 4rem);
+  font-size: var(--text-title);
   line-height: 1.17;
-  font-weight: 750;
+  font-weight: 800;
   letter-spacing: -0.055em;
 }
 
@@ -52,7 +52,7 @@
 .welcome-description {
   margin: 14px 0 25px;
   color: var(--muted);
-  font-size: 1rem;
+  font-size: var(--text-body);
   line-height: 1.75;
   text-wrap: pretty;
 }
@@ -75,10 +75,11 @@
 .welcome-hero .prompt-box textarea {
   min-height: 99px;
   padding: 15px 16px 10px;
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
 .welcome-hero .prompt-footer {
+  justify-content: flex-end;
   border-top: 1px solid #eee7f5;
   padding: 8px 10px 8px 16px;
 }
@@ -86,7 +87,7 @@
 .welcome-hero .send-button {
   min-height: 42px;
   padding-inline: 18px;
-  font-size: 0.875rem;
+  font-size: var(--text-label);
 }
 
 .welcome-suggestions {
@@ -98,17 +99,11 @@
   margin-top: 17px;
 }
 
-.welcome-suggestions > span {
-  color: var(--muted);
-  font-size: 0.875rem;
-  margin-inline-end: 4px;
-}
-
 .welcome-suggestions button,
 .sample-actions button {
   min-height: 38px;
   padding: 7px 13px;
-  font-size: 0.875rem;
+  font-size: var(--text-label);
   font-weight: 600;
   color: var(--accent-dark);
   border: 1px solid #dfd1ea;
@@ -137,19 +132,10 @@
   align-self: center;
 }
 
-.sample-label {
-  display: inline-block;
-  margin: 0 0 13px;
-  padding-bottom: 6px;
-  border-bottom: 2px solid #ba95e2;
-  color: var(--accent-dark);
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-
 .sample-guide h2 {
   margin: 0;
-  font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+  font-size: var(--text-title);
+  font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.04em;
 }
@@ -158,7 +144,7 @@
   max-width: 30ch;
   margin: 10px 0 19px;
   line-height: 1.7;
-  font-size: 1rem;
+  font-size: var(--text-body);
   color: var(--muted);
 }
 
@@ -200,21 +186,12 @@
   box-shadow: 0 16px 38px #160a2490;
 }
 
-.sample-window-bar,
 .sample-window-title,
 .sample-window-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-}
-
-.sample-window-bar {
-  padding: 8px 13px;
-  background: #efe6f8;
-  border-bottom: 1px solid #e1d4ef;
-  font-size: 0.75rem;
-  color: #563d70;
 }
 
 .sample-window-body {
@@ -226,13 +203,13 @@
 }
 
 .sample-window-title strong {
-  font-size: 1.1rem;
+  font-size: var(--text-body);
 }
 
 .sample-window-title span {
   padding: 5px 8px;
   border-radius: 4px;
-  font-size: 0.75rem;
+  font-size: var(--text-label);
   color: #fff;
   background: #654486;
 }
@@ -242,14 +219,14 @@
   margin-bottom: 4px;
   border: 1px solid #ded3e8;
   border-radius: 4px;
-  font-size: 0.75rem;
+  font-size: var(--text-label);
   color: var(--muted);
   background: var(--white);
 }
 
 .sample-window-row {
   padding: 6px 1px;
-  font-size: 0.8125rem;
+  font-size: var(--text-label);
   color: var(--ink);
 }
 
@@ -259,7 +236,7 @@
 
 .sample-window-row span:last-child {
   color: #634878;
-  font-size: 0.75rem;
+  font-size: var(--text-label);
 }
 
 @media (max-width: 700px) {
@@ -274,18 +251,6 @@
 
   .welcome-description {
     margin: 10px 0 17px;
-  }
-
-  .welcome-hero .prompt-footer {
-    justify-content: flex-end;
-  }
-
-  .welcome-hero .prompt-footer .welcome-shortcut {
-    display: none;
-  }
-
-  .welcome-suggestions > span {
-    flex-basis: 100%;
   }
 
   .welcome-suggestions button,

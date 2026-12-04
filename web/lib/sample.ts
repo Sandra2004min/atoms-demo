@@ -43,7 +43,7 @@ function readingListDocument(searchable: boolean) {
       --accent: #6940a0;
       --accent-dark: #51317f;
       --wash: #eee6fa;
-      font: 15px/1.6 "Microsoft YaHei", "微软雅黑", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+      font: 1rem/1.6 "Microsoft YaHei", "微软雅黑", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -72,12 +72,12 @@ function readingListDocument(searchable: boolean) {
     }
     h1 {
       margin: 0;
-      font-size: clamp(29px, 6.3vw, 58px);
-      font-weight: 600;
+      font-size: 2rem;
+      font-weight: 700;
       line-height: 1.15;
       letter-spacing: -.055em;
     }
-    #summary { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    #summary { margin: 8px 0 0; color: var(--muted); font-size: 0.875rem; }
     .primary {
       border: 1px solid var(--accent);
       border-radius: 4px;
@@ -85,7 +85,8 @@ function readingListDocument(searchable: boolean) {
       color: #fff;
       padding: 7px 13px;
       min-height: 36px;
-      font-size: 13px;
+      font-size: 0.875rem;
+      font-weight: 700;
       white-space: nowrap;
     }
     .primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
@@ -104,11 +105,11 @@ function readingListDocument(searchable: boolean) {
       border: 0;
       border-bottom: 2px solid transparent;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 0.875rem;
       white-space: nowrap;
     }
     nav button:hover { color: var(--ink); }
-    nav button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 650; }
+    nav button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 700; }
     .search {
       display: flex;
       align-items: center;
@@ -121,7 +122,7 @@ function readingListDocument(searchable: boolean) {
       background: var(--surface);
     }
     .search:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .search input { min-width: 0; width: 100%; outline: none; border: 0; background: none; font-size: 13px; }
+    .search input { min-width: 0; width: 100%; outline: none; border: 0; background: none; font-size: 0.875rem; }
     #books { padding: 0; margin: 0; list-style: none; }
     #books li {
       display: grid;
@@ -150,19 +151,19 @@ function readingListDocument(searchable: boolean) {
     }
     h2 {
       margin: 0;
-      font-size: clamp(17px, 4vw, 23px);
-      font-weight: 600;
+      font-size: 1rem;
+      font-weight: 700;
       line-height: 1.22;
       overflow-wrap: anywhere;
     }
-    .author { margin: 3px 0 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+    .author { margin: 3px 0 0; color: var(--muted); font-size: 0.875rem; overflow-wrap: anywhere; }
     select {
       min-height: 34px;
       padding: 4px 6px;
       border: 1px solid var(--control-border);
       border-radius: 4px;
       background: var(--surface);
-      font-size: 13px;
+      font-size: 0.875rem;
     }
     select:hover { background: var(--wash); }
     #empty { margin: 0; padding: 24px 0; color: var(--muted); border-bottom: 1px solid var(--rule); }
@@ -174,7 +175,7 @@ function readingListDocument(searchable: boolean) {
       padding: 14px 0 16px;
       border-bottom: 1px solid var(--rule);
     }
-    form label { display: grid; gap: 4px; min-width: 0; font-size: 13px; }
+    form label { display: grid; gap: 4px; min-width: 0; font-size: 0.875rem; }
     form input {
       width: 100%;
       min-width: 0;
@@ -184,7 +185,7 @@ function readingListDocument(searchable: boolean) {
       padding: 5px 8px;
       background: var(--surface);
     }
-    #notice { margin: 10px 0 0; color: var(--accent); font-size: 13px; }
+    #notice { margin: 10px 0 0; color: var(--accent); font-size: 0.875rem; }
     #notice:empty { display: none; }
     @media (max-width: 380px) {
       main { padding-top: 24px; }
