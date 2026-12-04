@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Yi Min 的 Atoms Demo 项目成果、在线演示和源码。">
+  <meta name="robots" content="noindex">
+  <title>Atoms Demo 项目成果 · Yi Min</title>
+  <style>
+    :root { font-family: "Microsoft YaHei", "微软雅黑", system-ui, sans-serif; color: #24172e; background: #f8f5fc; font-size: 16px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.7; }
+    main { width: min(100% - 32px, 60rem); margin: clamp(20px, 6vw, 72px) auto; }
+    header { padding: clamp(22px, 5vw, 52px); border: 1px solid #e5d9f0; border-radius: 12px; background: linear-gradient(135deg, #eee4fa, #fff 85%); }
+    .author { margin: 0 0 8px; color: #51268c; font-weight: 700; }
+    h1, h2 { margin: 0; line-height: 1.25; font-size: 2rem; font-weight: 750; }
+    h3 { margin: 0; font-size: 1rem; font-weight: 700; }
+    header p:not(.author) { margin: 12px 0 18px; max-width: 43ch; color: #4e4258; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .actions a { min-height: 42px; display: inline-flex; align-items: center; padding: 8px 13px; color: #51268c; background: #fff; border: 1px solid #d9c8ea; border-radius: 6px; text-decoration: none; font-size: .875rem; font-weight: 700; }
+    .actions a:first-child { color: #fff; background: #652fbd; border-color: #652fbd; }
+    .actions a:hover { border-color: #7f52ac; }
+    .actions a:first-child:hover { background: #51268c; }
+    a:focus-visible { outline: 2px solid #652fbd; outline-offset: 3px; }
+    .service { margin: 12px 1px 0; color: #5d4d6b; font-size: .875rem; }
+    section { margin-top: clamp(24px, 4vw, 42px); }
+    .highlights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; margin: 16px 0 0; gap: 12px; list-style: none; }
+    .highlights li { padding: 17px; background: #fff; border: 1px solid #e5d9f0; border-top: 2px solid #ae8ace; border-radius: 8px; }
+    .highlights p { margin: 6px 0 0; color: #4e4258; }
+    footer { margin-top: 20px; padding-top: 13px; border-top: 1px solid #e5d9f0; color: #5d4d6b; font-size: .875rem; }
+    footer a { color: #51268c; text-underline-offset: 3px; }
+    @media (max-width: 680px) { .highlights { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="author">Yi Min</p>
+      <h1>Atoms Demo 项目成果</h1>
+      <p>用自然语言生成可运行的网页应用，查看每次修改，再把选好的版本分享给别人试用。</p>
+      <nav class="actions" aria-label="项目入口">
+        <a href="https://unclamped-sublease-ouch.ngrok-free.dev/">打开演示工作台</a>
+        <a href="https://unclamped-sublease-ouch.ngrok-free.dev/share/4f56c0534c2944e2a56f8cfee931d1eb">试用读书清单</a>
+        <a href="https://github.com/Sandra2004min/atoms-demo/tree/2bfe54a43ee702a1e68641aa01c1e2d2d99d977a">查看 GitHub 源码</a>
+      </nav>
+    </header>
+    <p class="service">演示依赖 ngrok 服务在线。首次访问若出现提示，请点击 Visit Site。</p>
+
+    <section aria-labelledby="highlights-title">
+      <h2 id="highlights-title">项目亮点</h2>
+      <ul class="highlights">
+        <li>
+          <h3>从示例到可用应用</h3>
+          <p>在读书清单里点击「试着改一次」，编辑预填需求后发送。生成过程展示当前阶段，完成后可操作预览或导出网页。</p>
+        </li>
+        <li>
+          <h3>改动有说明，版本能回退</h3>
+          <p>「本次改动」说明改在哪里、怎么试用。「对照上一版」展示实际用作底稿的版本，恢复旧版后仍可继续使用已保存的应用数据。</p>
+        </li>
+        <li>
+          <h3>链接分享与数据隔离</h3>
+          <p>分享当前版本时可选择是否附上应用数据。访客打开链接即可试用，操作保存在自己的浏览器里。</p>
+        </li>
+      </ul>
+    </section>
+    <footer>提交版本 <code>2bfe54a</code> · <a href="https://github.com/Sandra2004min/atoms-demo/blob/2bfe54a43ee702a1e68641aa01c1e2d2d99d977a/README.md">运行方式与技术说明</a></footer>
+  </main>
+</body>
+</html>
