@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   newProject,
-  type AgentEvent,
   type ChangeSummary,
   type Project,
   type Version,
 } from "@/lib/types";
 import { loadWorkspace, saveWorkspace } from "@/lib/storage";
 import { previewDocument } from "@/lib/preview";
+import { readAgentStream } from "@/lib/agent-stream";
 import {
   READING_SAMPLE_CODE,
   READING_SAMPLE_REVISION_CODE,
@@ -385,7 +385,6 @@ export default function Workspace() {
       }));
     const controller = new AbortController();
     abortRef.current = controller;
-    let completed = false;
     try {
       const response = await fetch("/api/generate", {
         method: "POST",
@@ -396,16 +395,7 @@ export default function Workspace() {
         }),
         signal: controller.signal,
       });
-      if (!response.ok) {
-        const data = (await response.json()) as { error?: string };
-        throw new Error(data.error || "生成请求失败。");
-      }
-      const reader = response.body?.getReader();
-      if (!reader) throw new Error("浏览器无法读取生成结果。");
-      const decoder = new TextDecoder();
-      let buffer = "";
-      const receive = (event: AgentEvent) => {
-        if (event.type === "error") throw new Error(event.message);
+      await readAgentStream(response, (event) => {
         if (event.type === "stage") {
           setStage(event.stage);
           setStatus(event.text);
@@ -437,24 +427,8 @@ export default function Workspace() {
           }));
           setTab("preview");
           setMobilePane("preview");
-          completed = true;
         }
-      };
-      try {
-        while (true) {
-          const { value, done } = await reader.read();
-          buffer += decoder.decode(value, { stream: !done });
-          const lines = buffer.split("\n");
-          buffer = lines.pop() ?? "";
-          for (const line of lines) if (line.trim()) receive(JSON.parse(line));
-          if (done) break;
-        }
-        if (buffer.trim()) receive(JSON.parse(buffer));
-        if (!completed)
-          throw new Error("连接已结束，尚未收到完整网页，请重试。");
-      } finally {
-        await reader.cancel().catch(() => {});
-      }
+      });
     } catch (cause) {
       const text = controller.signal.aborted
         ? version

@@ -54,6 +54,55 @@ function loadModule(relative, globals = {}, cache = new Map()) {
 }
 const html =
   "<!DOCTYPE html><html><head><title>test</title></head><body><button>测试</button></body></html>";
+
+test("app script checks cover browser dialogs and invalid event handlers", () => {
+  const { appScriptIssue } = loadModule("lib/app-scripts.ts");
+  const script = (source, type = "") => html.replace("</body>", `<script ${type}>${source}</script></body>`);
+  assert.equal(appScriptIssue(script('prompt("内容")')), "native-dialog");
+  assert.equal(appScriptIssue(script('const ask = globalThis["confirm"]; ask("继续？")', 'type="module"')), "native-dialog");
+  assert.equal(appScriptIssue(html.replace("<button>", '<button onclick="return window.confirm(&quot;继续？&quot;)">')), "native-dialog");
+  assert.equal(appScriptIssue(script("const unfinished =")), "invalid-script");
+  assert.equal(appScriptIssue(script('const message = "prompt( )"; /* confirm() */ showDialog(message);')), undefined);
+  assert.equal(appScriptIssue(script('{"message":"prompt()"}', 'type="application/json"')), undefined);
+});
+
+test("sharing validates compatibility before storing a snapshot and reuses the generation stream for repair", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "atoms-share-repair-"));
+  const legacy = html.replace("</body>", `<script>document.querySelector('button').onclick=()=>prompt('内容');</script></body>`);
+  const updated = html.replace("</body>", "<dialog>请输入内容</dialog></body>");
+  let calls = 0;
+  const globals = {
+    process: { env: { MODEL_API_KEY: "test", ATOMS_SHARE_DIR: directory } },
+    fetch: async (_url, options) => {
+      calls++;
+      assert.ok(JSON.parse(options.body).messages[1].content.includes(legacy));
+      return Response.json({ choices: [{ message: { content: updated } }] });
+    },
+  };
+  const post = (body) => new Request("http://localhost", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  try {
+    const { POST: share } = loadModule("app/api/shares/route.ts", globals);
+    const rejected = await share(post({ name: "测试", code: legacy }));
+    assert.equal(rejected.status, 422);
+    assert.equal((await rejected.json()).reason, "share-compatibility");
+    assert.deepEqual(await readdir(directory), []);
+    assert.equal(calls, 0);
+
+    const { POST: generate } = loadModule("app/api/generate/route.ts", globals);
+    const response = await generate(post({ mode: "share-compatibility", code: legacy }));
+    const { readAgentStream } = loadModule("lib/agent-stream.ts");
+    const result = await readAgentStream(response);
+    assert.equal(calls, 1);
+    assert.equal(result.code, updated);
+    assert.equal((await share(post({ name: "测试", code: result.code }))).status, 201);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
 const withSummary = (document, summary) =>
   document.replace("<head>", `<head>\n<!-- ATOMS_CHANGES: ${summary} -->`);
 

@@ -1,4 +1,5 @@
 import { requestOriginMatches } from "@/lib/request-origin";
+import { appScriptIssue } from "@/lib/app-scripts";
 import {
   MAX_SHARE_BODY_BYTES,
   SharePayloadTooLarge,
@@ -40,6 +41,12 @@ export async function POST(request: Request) {
   }
   if (!snapshot) {
     return shareResponse({ error: "请提供有效的网页和示例数据。" }, 400);
+  }
+  if (appScriptIssue(snapshot.code)) {
+    return shareResponse({
+      error: "应用需要适配分享页交互。",
+      reason: "share-compatibility",
+    }, 422);
   }
 
   try {

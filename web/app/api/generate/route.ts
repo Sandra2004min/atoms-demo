@@ -1,4 +1,4 @@
-import { generate, GenerationError } from "@/lib/generator";
+import { generate, GenerationError, repairAppCompatibility } from "@/lib/generator";
 import { requestOriginMatches } from "@/lib/request-origin";
 import { modelConfig } from "@/lib/server-env";
 import type { AgentEvent } from "@/lib/types";
@@ -21,13 +21,14 @@ export async function POST(request: Request) {
   } catch {
     return Response.json({ error: "请求内容格式有误。" }, { status: 400 });
   }
+  const repairingShare = body?.mode === "share-compatibility";
   if (
     !body ||
-    typeof body.prompt !== "string" ||
-    !body.prompt.trim() ||
-    body.prompt.length > 4000 ||
     typeof body.code !== "string" ||
-    body.code.length > 180_000
+    body.code.length > 180_000 ||
+    (repairingShare
+      ? !body.code.trim()
+      : typeof body.prompt !== "string" || !body.prompt.trim() || body.prompt.length > 4000)
   ) {
     return Response.json(
       { error: "请输入 1–4000 字需求，并提供有效的当前代码。" },
@@ -56,7 +57,14 @@ export async function POST(request: Request) {
           );
       };
       try {
-        await generate(body.prompt.trim(), body.code, controller.signal, emit);
+        if (repairingShare) {
+          const code = await repairAppCompatibility(body.code, controller.signal, () =>
+            emit({ type: "stage", stage: "check", text: "正在适配分享页交互" }),
+          );
+          emit({ type: "result", code, plan: [] });
+        } else {
+          await generate(body.prompt.trim(), body.code, controller.signal, emit);
+        }
       } catch (error) {
         if (!closed)
           output.enqueue(

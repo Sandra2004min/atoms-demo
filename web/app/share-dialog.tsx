@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { readAgentStream } from "@/lib/agent-stream";
 import "./share-dialog.css";
 
 type ShareDialogProps = {
@@ -22,11 +23,13 @@ export default function ShareDialog({
   const requestRef = useRef<AbortController | null>(null);
   const linkRef = useRef<HTMLInputElement>(null);
   const [includeData, setIncludeData] = useState(false);
-  const [pending, setPending] = useState(false);
+  const [progress, setProgress] = useState("");
+  const [adapted, setAdapted] = useState(false);
   const [error, setError] = useState("");
   const [url, setUrl] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
   const hasData = Object.keys(data).length > 0;
+  const pending = Boolean(progress);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -43,35 +46,50 @@ export default function ShareDialog({
     if (requestRef.current || url) return;
     const request = new AbortController();
     requestRef.current = request;
-    setPending(true);
+    setProgress("正在检查并生成链接…");
     setError("");
     try {
-      const response = await fetch("/api/shares", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          code,
-          data: includeData && hasData ? data : undefined,
-        }),
-        signal: request.signal,
-      });
-      const payload = (await response.json().catch(() => null)) as {
-        id?: string;
-        error?: string;
-      } | null;
+      const post = async (appCode: string) => {
+        const response = await fetch("/api/shares", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, code: appCode, data: includeData && hasData ? data : undefined }),
+          signal: request.signal,
+        });
+        const payload = (await response.json().catch(() => null)) as {
+          id?: string;
+          error?: string;
+          reason?: string;
+        } | null;
+        return { response, payload };
+      };
+      let { response, payload } = await post(code);
+      if (response.status === 422 && payload?.reason === "share-compatibility") {
+        setProgress("正在适配分享页交互…");
+        const repair = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode: "share-compatibility", code }),
+          signal: request.signal,
+        });
+        const result = await readAgentStream(repair);
+        ({ response, payload } = await post(result.code));
+        if (response.ok) setAdapted(true);
+      }
       if (!response.ok || typeof payload?.id !== "string") {
         setError(payload?.error || "链接暂时无法生成，请重试。");
         return;
       }
       setUrl(new URL(`/share/${encodeURIComponent(payload.id)}`, window.location.origin).href);
-    } catch {
+    } catch (error) {
       if (!request.signal.aborted) {
-        setError("无法连接分享服务，请重试。");
+        setError(error instanceof Error && !(error instanceof TypeError)
+          ? error.message
+          : "无法连接分享服务，请重试。");
       }
     } finally {
       requestRef.current = null;
-      if (!request.signal.aborted) setPending(false);
+      if (!request.signal.aborted) setProgress("");
     }
   }
 
@@ -105,6 +123,7 @@ export default function ShareDialog({
       {url ? (
         <div className="share-result">
           <p>拿到链接的人可以打开这一版应用并试用。</p>
+          {adapted && <p>分享版本已改用页内交互。</p>}
           <label htmlFor="app-share-url">应用分享链接</label>
           <input id="app-share-url" ref={linkRef} type="url" value={url} readOnly />
           <div className="share-dialog-actions">
@@ -153,7 +172,7 @@ export default function ShareDialog({
           {error && <p className="share-error" role="alert">{error}</p>}
           <div className="share-dialog-actions">
             <button className="primary-button" type="submit" disabled={pending}>
-              {pending ? "正在生成链接…" : "生成链接"}
+              {progress || "生成链接"}
             </button>
           </div>
         </form>
